@@ -1,1 +1,2 @@
-# JR Fashion POS
+# jr-fashion-pos
+Professional Stock &amp; Inventory Software 
