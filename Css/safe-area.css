@@ -8,7 +8,7 @@
    - 30px minimum so the header never hides under the bar
 ===================================================== */
 :root {
-    --jr-sb: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 0px);
+    --jr-sb: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 10px);
 }
 
 /* Solid strip behind the Android status bar, so scrolling content
