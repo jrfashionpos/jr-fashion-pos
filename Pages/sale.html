@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    >
+
+    <title>New Sale - JR Fashion POS</title>
+
+
+    <!-- CSS -->
+
+    <link
+        rel="stylesheet"
+        href="../Css/sale.css"
+    >
+
+
+    <!-- Material Icons -->
+
+   <link rel="stylesheet" href="../Css/fonts.css">
+    
+
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header class="sale-header">
+
+    <button
+        type="button"
+        class="back-btn"
+        onclick="goBack()"
+        aria-label="Back"
+    >
+
+        <span class="material-icons">
+            arrow_back
+        </span>
+
+    </button>
+
+
+    <div class="header-title">
+
+        <h1>New Sale</h1>
+
+        <span>
+            Sale Create 
+        </span>
+
+    </div>
+
+
+    <button
+        type="button"
+        class="clear-btn"
+        onclick="clearSale()"
+        aria-label="Clear Sale"
+    >
+
+        <span class="material-icons">
+            delete_sweep
+        </span>
+
+    </button>
+
+</header>
+
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="sale-container">
+
+
+    <!-- =================================================
+         SALE DATE
+    ================================================== -->
+
+    <section class="section-card">
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <span class="material-icons">
+                    calendar_today
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Sale Date</h2>
+
+                <p>
+                    Select sale date
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="saleDate">
+                Date
+            </label>
+
+            <input
+                type="date"
+                id="saleDate"
+            >
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         ADD SALE ITEM
+    ================================================== -->
+
+    <section class="section-card">
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <span class="material-icons">
+                    add_shopping_cart
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Add Sale Item</h2>
+
+                <p>
+                    Enter product information
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Product Name -->
+
+        <div class="form-group">
+
+            <label for="productName">
+                Product Name
+            </label>
+
+            <div class="product-picker">
+                <input
+                    type="text"
+                    id="productName"
+                    placeholder="Enter product name"
+                    autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="productSuggestions"
+                >
+                <div
+                    id="productSuggestions"
+                    class="product-suggestions"
+                    role="listbox"
+                    hidden
+                ></div>
+            </div>
+
+        </div>
+
+
+        <!-- Quantity + Serial Number -->
+
+        <div class="form-row">
+
+
+            <!-- Quantity -->
+
+            <div class="form-group">
+
+                <label for="quantity">
+                    Quantity
+                </label>
+
+                <input
+                    type="number"
+                    id="quantity"
+                    min="1"
+                    value="1"
+                    inputmode="numeric"
+                >
+
+            </div>
+
+
+            <!-- Serial Number
+                 VALUE USED AS BUYING PRICE
+            -->
+
+            <div class="form-group">
+
+    <label for="buyingPrice">
+        Serial Code
+    </label>
+
+    <input
+        type="text"
+        id="buyingPrice"
+        placeholder="Enter Buying Code (e.g. Rsl)"
+        inputmode="text"
+        autocomplete="off"
+        autocapitalize="off"
+    >
+
+</div>
+        </div>
+
+
+        <!-- Selling Price -->
+
+        <div class="form-group">
+
+            <label for="sellingPrice">
+                Selling Price
+            </label>
+
+            <input
+                type="number"
+                id="sellingPrice"
+                min="0"
+                step="0.01"
+                placeholder="Enter selling price"
+                inputmode="decimal"
+            >
+
+        </div>
+
+
+        <!-- Add / Update -->
+
+        <button
+            type="button"
+            id="productActionBtn"
+            class="primary-btn"
+            onclick="addProduct()"
+        >
+
+            <span class="material-icons">
+                add
+            </span>
+
+            Add Product
+
+        </button>
+
+    </section>
+
+
+
+    <!-- =================================================
+         SALE ITEMS
+    ================================================== -->
+
+    <section class="section-card">
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <span class="material-icons">
+                    shopping_cart
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Sale Items</h2>
+
+                <p id="cartCount">
+                    0 Items
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="cartItems"
+            class="cart-items"
+        >
+
+            <!-- Sale items will be added by JS -->
+
+        </div>
+
+    </section>
+
+
+
+
+
+    <!-- =================================================
+         BILL SUMMARY
+    ================================================== -->
+
+    <section class="section-card summary-card">
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <span class="material-icons">
+                    receipt_long
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Bill Summary</h2>
+
+                <p>
+                    Total bill calculation
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Sub Total -->
+
+        <div class="summary-row">
+
+            <span>
+                Sub Total
+            </span>
+
+            <strong>
+                ৳<span id="totalAmount">0.00</span>
+            </strong>
+
+        </div>
+
+
+        <!-- Discount -->
+
+        <div class="summary-row">
+
+            <span>
+                Discount
+            </span>
+
+
+            <div class="discount-box">
+
+                <span>
+                    ৳
+                </span>
+
+                <input
+                    type="number"
+                    id="discount"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                    inputmode="decimal"
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-divider"></div>
+
+
+        <!-- Grand Total -->
+
+        <div class="grand-total-row">
+
+            <span>
+                Grand Total
+            </span>
+
+            <strong>
+                ৳<span id="grandTotal">0.00</span>
+            </strong>
+
+        </div>
+
+    </section>
+
+
+
+
+    <!-- =================================================
+         PAYMENT
+    ================================================== -->
+
+    <section class="section-card payment-section">
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <span class="material-icons">
+                    payments
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Payment</h2>
+
+                <p>
+                    Select payment type
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Payment Type -->
+
+        <div class="payment-buttons">
+
+
+            <!-- Cash -->
+
+            <button
+                type="button"
+                id="cashBtn"
+                class="payment-btn active"
+                onclick="selectPayment('cash')"
+            >
+
+                <span class="material-icons">
+                    payments
+                </span>
+
+                Cash Sale
+
+            </button>
+
+
+            <!-- Due -->
+
+            <button
+                type="button"
+                id="dueBtn"
+                class="payment-btn"
+                onclick="selectPayment('due')"
+            >
+
+                <span class="material-icons">
+                    account_balance_wallet
+                </span>
+
+                Due Sale
+
+            </button>
+
+        </div>
+
+
+        <!-- Paid Amount -->
+
+        <div class="form-group">
+
+            <label for="paidAmount">
+                Paid Amount
+            </label>
+
+            <input
+                type="number"
+                id="paidAmount"
+                min="0"
+                step="0.01"
+                value="0"
+                placeholder="Enter paid amount"
+                inputmode="decimal"
+            >
+
+        </div>
+
+
+        <!-- Due / Change -->
+
+        <div class="payment-result">
+
+
+            <div>
+
+                <span>
+                    Due Amount
+                </span>
+
+                <strong>
+                    ৳<span id="dueAmount">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Change
+                </span>
+
+                <strong>
+                    ৳<span id="changeAmount">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         CUSTOMER INFORMATION
+         NO REQUIRED / NO *
+    ================================================== -->
+
+    <section class="section-card">
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <span class="material-icons">
+                    person
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Customer Information</h2>
+
+                <p>
+                    Customer details
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Existing Customer Search -->
+        <div class="form-group customer-picker-group">
+
+            <label for="customerLookup">
+                Select Existing Customer
+            </label>
+
+            <div class="customer-picker">
+                <input
+                    type="text"
+                    id="customerLookup"
+                    placeholder="Search by customer name or mobile"
+                    autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="customerSuggestions"
+                >
+                <div
+                    id="customerSuggestions"
+                    class="customer-suggestions"
+                    role="listbox"
+                    hidden
+                ></div>
+            </div>
+
+            <small class="customer-picker-hint">
+                পুরাতন কাস্টমার নির্বাচন করলে নাম, মোবাইল ও ঠিকানা অটোমেটিক বসবে।
+            </small>
+
+        </div>
+
+
+        <!-- Name -->
+
+        <div class="form-group">
+
+            <label for="customerName">
+                Customer Name
+            </label>
+
+            <input
+                type="text"
+                id="customerName"
+                placeholder="Enter customer name"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <!-- Mobile -->
+
+        <div class="form-group">
+
+            <label for="customerMobile">
+                Mobile
+            </label>
+
+            <input
+                type="tel"
+                id="customerMobile"
+                placeholder="Enter mobile number"
+                inputmode="tel"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <!-- Address -->
+
+        <div class="form-group">
+
+            <label for="customerAddress">
+                Address
+            </label>
+
+            <textarea
+                id="customerAddress"
+                rows="2"
+                placeholder="Enter customer address"
+            ></textarea>
+
+        </div>
+
+    </section>
+    
+    
+
+
+
+
+
+
+
+    <!-- =================================================
+         COMPLETE SALE
+    ================================================== -->
+
+    <div class="complete-section">
+
+        <button
+            type="button"
+            class="complete-sale-btn"
+            onclick="completeSale()"
+        >
+
+            <span class="material-icons">
+                check_circle
+            </span>
+
+            Complete Sale
+
+        </button>
+
+    </div>
+
+
+</main>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+
+<script src="../Js/due-core.js"></script>
+<script src="../Js/products-core.js"></script>
+<script
+    src="../Js/sales.js"
+></script>
+<script src="../Js/sale-scan.js"></script>
+
+
+</body>
+
+</html>

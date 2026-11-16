@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta
+        name="theme-color"
+        content="#f5f6f8">
+
+    <title>Invoice Settings - JR POS</title>
+
+   <link rel="stylesheet" href="../Css/fonts.css">
+
+    <link
+        rel="stylesheet"
+        href="../Css/invoice-settings.css">
+
+
+</head>
+
+
+<body>
+
+
+    <div class="invoice-settings-page">
+
+
+        <!-- HEADER -->
+
+        <header class="invoice-settings-header">
+
+            <button
+    class="back-btn"
+    type="button"
+    onclick="window.location.href='dashboard.html'">
+
+    <span class="material-icons">
+        arrow_back
+    </span>
+
+</button>
+
+
+            <h1>
+                Invoice Settings
+            </h1>
+
+        </header>
+
+
+
+        <!-- CONTENT -->
+
+        <main class="invoice-settings-content">
+
+
+            <!-- INVOICE NUMBER -->
+
+            <section class="settings-card">
+
+                <div class="card-title">
+
+                    <span class="material-icons">
+                        receipt_long
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Invoice Number
+                        </h2>
+
+                        <p>
+                            Automatic running invoice number
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PREFIX -->
+
+                <div class="form-group">
+
+                    <label for="invoicePrefix">
+                        Invoice Prefix
+                    </label>
+
+                    <input
+                        type="text"
+                        id="invoicePrefix"
+                        placeholder="INV-"
+                        maxlength="20">
+
+                </div>
+
+
+                <!-- STARTING NUMBER -->
+
+                <div class="form-group">
+
+                    <label for="invoiceStartNumber">
+                        Starting Number
+                    </label>
+
+                    <input
+                        type="number"
+                        id="invoiceStartNumber"
+                        min="1"
+                        step="1"
+                        placeholder="1">
+
+                </div>
+
+
+                <!-- PREVIEW -->
+
+                <div class="invoice-preview">
+
+                    <span>
+                        Next Invoice Number
+                    </span>
+
+                    <strong id="invoiceNumberPreview">
+                        INV-0001
+                    </strong>
+
+                </div>
+
+
+                <p class="settings-note">
+
+                    Example:
+                    <strong>INV-0001</strong>,
+                    <strong>INV-0002</strong>,
+                    <strong>INV-0003</strong>
+
+                </p>
+
+            </section>
+
+
+
+            <!-- FOOTER -->
+
+            <section class="settings-card">
+
+                <div class="card-title">
+
+                    <span class="material-icons">
+                        notes
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Invoice Footer
+                        </h2>
+
+                        <p>
+                            Message shown at the bottom of invoice
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="footerMessage">
+                        Footer Message
+                    </label>
+
+                    <textarea
+                        id="footerMessage"
+                        rows="3"
+                        maxlength="200"
+                        placeholder="Thank you for shopping with us."></textarea>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- SAVE -->
+
+            <button
+                type="button"
+                id="saveInvoiceSettings"
+                class="save-settings-btn">
+
+                <span class="material-icons">
+                    save
+                </span>
+
+                <span>
+                    Save Settings
+                </span>
+
+            </button>
+
+
+        </main>
+
+    </div>
+
+
+
+<script src="../Js/invoice-settings.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.jrfashion.posv2",
+  "appName": "JR Fashion POS",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

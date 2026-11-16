@@ -1,0 +1,1654 @@
+/* =====================================================
+   JR POS
+   DUE MANAGEMENT
+   CLEAN CUSTOMER-STYLE CSS
+   MOBILE FIRST
+===================================================== */
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: #f5f6f8;
+    color: #202124;
+
+    padding-bottom: 85px;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    border: 0;
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+
+/* =====================================================
+   HEADER
+   SAME AS CUSTOMER
+   40PX DOWN - NO OVERLAP
+===================================================== */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    width: 100%;
+    min-height: 68px;
+
+    margin-top: 40px;
+
+    padding: 10px 14px;
+
+    background: #ffffff;
+    border-bottom: 1px solid #e8e8e8;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-shrink: 0;
+}
+
+.header-left {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.back-button,
+.search-button {
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    background: #f4f5f7;
+    color: #333333;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: 0.2s;
+}
+
+.back-button:active,
+.search-button:active {
+    transform: scale(0.94);
+}
+
+.back-button .material-icons,
+.search-button .material-icons {
+    font-size: 22px;
+}
+
+.header-title {
+    min-width: 0;
+}
+
+.header-title h1 {
+    font-size: 18px;
+    font-weight: 700;
+
+    color: #202124;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-title p {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #8a8f98;
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   SEARCH
+   SAME STYLE AS CUSTOMER
+===================================================== */
+
+.search-container {
+    display: none;
+
+    width: calc(100% - 28px);
+    height: 46px;
+
+    margin: 12px auto 12px;
+
+    padding: 0 10px;
+
+    background: #ffffff;
+
+    border: 1px solid #e3e5e8;
+    border-radius: 13px;
+
+    align-items: center;
+    gap: 8px;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.search-container.show {
+    display: flex;
+}
+
+.search-icon {
+    flex-shrink: 0;
+
+    color: #858b94;
+    font-size: 21px;
+}
+
+.search-container input {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+
+    border: 0;
+    outline: 0;
+
+    padding: 0;
+
+    background: transparent;
+
+    color: #202124;
+
+    font-size: 13px;
+}
+
+.search-container input::placeholder {
+    color: #9ca3af;
+}
+
+.close-search {
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    border-radius: 8px;
+
+    background: transparent;
+    color: #8b9098;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-search .material-icons {
+    font-size: 18px;
+}
+
+
+/* =====================================================
+   DUE SUMMARY
+   SAME AS CUSTOMER SUMMARY
+===================================================== */
+
+.due-summary {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 10px;
+
+    padding: 0 14px;
+
+    margin: 14px auto 15px;
+}
+
+.summary-card {
+    min-height: 78px;
+
+    padding: 13px;
+
+    background: #ffffff;
+
+    border: 1px solid #eceef1;
+    border-radius: 15px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.summary-icon {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: 11px;
+
+    background: #f1f3f5;
+    color: #343a40;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.summary-icon .material-icons {
+    font-size: 20px;
+}
+
+.summary-info {
+    min-width: 0;
+}
+
+.summary-info p {
+    display: block;
+
+    color: #8a8f98;
+    font-size: 10px;
+}
+
+.summary-info h3 {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #202124;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.summary-info span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #90959d;
+    font-size: 9px;
+}
+
+
+/* =====================================================
+   SUMMARY ICONS
+   SOFT CUSTOMER-STYLE COLORS
+===================================================== */
+
+.total-due-card .summary-icon {
+    background: #fff3e8;
+    color: #b45309;
+}
+
+.collected-card .summary-icon {
+    background: #edf8f1;
+    color: #15803d;
+}
+
+.customer-count-card .summary-icon {
+    background: #eef2f7;
+    color: #475569;
+}
+
+.transaction-card .summary-icon {
+    background: #f1effb;
+    color: #6d5bb3;
+}
+
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.due-content {
+    width: 100%;
+    max-width: 760px;
+
+    margin: 0 auto;
+
+    padding: 0 14px;
+}
+
+
+/* =====================================================
+   LIST HEADER
+   SAME AS CUSTOMER
+===================================================== */
+
+.list-heading {
+    margin: 8px 1px 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.list-heading h2 {
+    font-size: 16px;
+    font-weight: 700;
+
+    color: #202124;
+}
+
+.list-heading p {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #90959d;
+    font-size: 10px;
+}
+
+#dueListCount {
+    flex-shrink: 0;
+
+    padding: 7px 10px;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+    border: 1px solid #e6e8eb;
+
+    color: #555b63;
+
+    font-size: 10px;
+}
+
+
+/* =====================================================
+   DUE LIST
+===================================================== */
+
+.due-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+
+/* =====================================================
+   DUE CARD
+   SAME FEEL AS CUSTOMER CARD
+===================================================== */
+
+.due-card {
+    width: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.035);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.due-card:active {
+    transform: scale(0.985);
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =====================================================
+   CARD MAIN
+===================================================== */
+
+.due-card-main {
+    width: 100%;
+
+    padding: 14px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+/* =====================================================
+   AVATAR
+===================================================== */
+
+.due-avatar {
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    background: #f0f2f4;
+    color: #343a40;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   CUSTOMER INFO
+===================================================== */
+
+.due-customer-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.due-customer-info h3 {
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #202124;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.due-customer-info p {
+    display: flex;
+    align-items: center;
+
+    gap: 3px;
+
+    margin-top: 4px;
+
+    color: #8b9098;
+    font-size: 10px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.due-customer-info p .material-icons {
+    flex-shrink: 0;
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   META
+===================================================== */
+
+.due-meta {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    margin-top: 7px;
+
+    flex-wrap: wrap;
+}
+
+.due-meta span {
+    padding: 4px 6px;
+
+    border-radius: 6px;
+
+    background: #f8f9fa;
+
+    color: #8b9098;
+
+    font-size: 9px;
+}
+
+
+/* =====================================================
+   CURRENT DUE
+===================================================== */
+
+.due-card-amount {
+    flex-shrink: 0;
+
+    min-width: 82px;
+
+    text-align: right;
+}
+
+.due-card-amount span {
+    display: block;
+
+    color: #8a8f98;
+    font-size: 9px;
+}
+
+.due-card-amount strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #b45309;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   CARD FOOTER
+===================================================== */
+
+.due-card-footer {
+    margin-top: 0;
+
+    padding: 10px 14px;
+
+    border-top: 1px solid #f0f1f3;
+
+    background: #fafafa;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    color: #8b9098;
+
+    font-size: 9px;
+}
+
+.due-card-footer strong {
+    color: #555b63;
+    font-weight: 600;
+}
+
+.view-due {
+    display: flex;
+    align-items: center;
+
+    gap: 3px;
+
+    color: #30343a;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.view-due .material-icons {
+    font-size: 16px;
+}
+
+
+/* =====================================================
+   EMPTY STATE
+===================================================== */
+
+.empty-state {
+    display: none;
+
+    padding: 45px 15px;
+
+    text-align: center;
+}
+
+.empty-state > .material-icons {
+    width: 60px;
+    height: 60px;
+
+    border-radius: 18px;
+
+    background: #eceff1;
+    color: #8a9098;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+}
+
+.empty-state h3 {
+    margin-top: 14px;
+
+    font-size: 15px;
+
+    color: #202124;
+}
+
+.empty-state p {
+    margin-top: 5px;
+
+    color: #90959d;
+
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   BOTTOM SPACE
+===================================================== */
+
+.bottom-space {
+    height: 20px;
+}
+
+
+/* =====================================================
+   MODAL OVERLAY
+   CUSTOMER-STYLE
+===================================================== */
+
+.due-modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 200;
+
+    padding: 15px;
+
+    background: rgba(0, 0, 0, 0.48);
+
+    display: none;
+
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.due-modal-overlay.show {
+    display: flex;
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.due-modal {
+    width: 100%;
+    max-width: 560px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+
+    border-radius: 20px 20px 0 0;
+
+    box-shadow:
+        0 -5px 25px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =====================================================
+   MODAL HEADER
+===================================================== */
+
+.modal-header {
+    padding: 17px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.modal-header p {
+    margin: 0;
+
+    color: #92969d;
+    font-size: 10px;
+}
+
+.modal-header h2 {
+    margin-top: 3px;
+
+    color: #202124;
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.modal-close {
+    width: 35px;
+    height: 35px;
+
+    flex-shrink: 0;
+
+    border-radius: 10px;
+
+    background: #f2f3f5;
+    color: #555555;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close .material-icons {
+    font-size: 19px;
+}
+
+
+/* =====================================================
+   CUSTOMER INFO
+===================================================== */
+
+.customer-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 9px;
+
+    padding: 14px 17px 10px;
+}
+
+.customer-info-item {
+    padding: 11px;
+
+    background: #f8f9fa;
+
+    border-radius: 11px;
+}
+
+.customer-info-item span {
+    display: block;
+
+    color: #8b9098;
+    font-size: 10px;
+}
+
+.customer-info-item strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #30343a;
+
+    font-size: 13px;
+
+    word-break: break-word;
+}
+
+.customer-info-item .due-value,
+.due-value {
+    color: #b45309;
+}
+
+
+/* =====================================================
+   MODAL BALANCE
+===================================================== */
+
+.modal-balance {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 8px;
+
+    padding: 4px 17px 14px;
+}
+
+.modal-balance > div {
+    padding: 10px;
+
+    background: #ffffff;
+
+    border: 1px solid #eceef1;
+
+    border-radius: 11px;
+
+    text-align: center;
+}
+
+.modal-balance span {
+    display: block;
+
+    color: #8b9098;
+    font-size: 9px;
+}
+
+.modal-balance strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #30343a;
+
+    font-size: 12px;
+}
+
+.modal-balance .paid-value {
+    color: #15803d;
+}
+
+.modal-balance .due-value {
+    color: #b45309;
+}
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+.history-section {
+    padding: 0 17px;
+}
+
+.section-heading {
+    margin-bottom: 9px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.section-heading h3 {
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #202124;
+}
+
+.section-heading p {
+    margin-top: 3px;
+
+    color: #90959d;
+    font-size: 9px;
+}
+
+.section-heading > span {
+    min-width: 24px;
+
+    padding: 4px 7px;
+
+    border-radius: 7px;
+
+    background: #f1f3f5;
+
+    color: #6b7078;
+
+    font-size: 10px;
+
+    text-align: center;
+}
+
+.due-history {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+
+/* =====================================================
+   HISTORY ITEM
+===================================================== */
+
+.history-item {
+    padding: 10px;
+
+    background: #f8f9fa;
+
+    border-radius: 11px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+}
+
+.history-icon {
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.history-icon .material-icons {
+    font-size: 18px;
+}
+
+.sale-history {
+    background: #fff3e8;
+    color: #b45309;
+}
+
+.payment-history {
+    background: #edf8f1;
+    color: #15803d;
+}
+
+.history-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.history-info strong {
+    display: block;
+
+    color: #30343a;
+
+    font-size: 11px;
+}
+
+.history-info span {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #90959d;
+
+    font-size: 9px;
+}
+
+.history-info small {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #6f747c;
+
+    font-size: 8px;
+
+    line-height: 1.4;
+}
+
+.history-amount {
+    flex-shrink: 0;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.due-history-amount {
+    color: #b45309;
+}
+
+.paid-history-amount {
+    color: #15803d;
+}
+
+
+/* =====================================================
+   EMPTY LEDGER
+===================================================== */
+
+.empty-ledger {
+    display: none;
+
+    padding: 25px 10px;
+
+    text-align: center;
+
+    color: #999999;
+}
+
+.empty-ledger .material-icons {
+    font-size: 28px;
+}
+
+.empty-ledger p {
+    margin-top: 7px;
+
+    font-size: 10px;
+}
+
+
+/* =====================================================
+   NEW SALE BUTTON
+   CUSTOMER-STYLE
+===================================================== */
+
+.new-sale-button {
+    width: fit-content;
+    min-width: 125px;
+    height: 42px;
+
+    margin: 12px auto 18px;
+    padding: 0 14px;
+
+    border: 1px solid #e0e2e5;
+    border-radius: 10px;
+
+    background: #ffffff;
+    color: #30343a;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    box-shadow:
+        0 2px 7px rgba(0, 0, 0, 0.04);
+
+    transition: 0.2s;
+}
+
+.new-sale-button .material-icons {
+    font-size: 18px;
+}
+
+.new-sale-button:active {
+    transform: scale(0.97);
+}
+
+
+/* =====================================================
+   COLLECTION
+===================================================== */
+
+.collection-section {
+    margin: 13px 17px;
+
+    padding: 14px;
+
+    background: #f8f9fa;
+
+    border: 1px solid #e8eaed;
+
+    border-radius: 13px;
+}
+
+.collection-section h3 {
+    margin-bottom: 8px;
+
+    color: #30343a;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.collection-input {
+    width: 100%;
+    height: 45px;
+
+    padding: 0 11px;
+
+    margin-bottom: 8px;
+
+    background: #ffffff;
+
+    border: 1px solid #e0e2e5;
+    border-radius: 11px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+.collection-input > span {
+    color: #777d85;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.collection-input input {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+
+    padding: 0;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+
+    color: #202124;
+
+    font-size: 13px;
+}
+
+.collection-field {
+    margin-bottom: 8px;
+}
+
+.collection-field label {
+    display: block;
+    margin: 0 0 5px;
+    color: #6f747c;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.collection-field input,
+.collection-field select,
+.collection-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 11px;
+    border: 1px solid #e0e2e5;
+    border-radius: 11px;
+    outline: 0;
+    background: #ffffff;
+    color: #202124;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.collection-field textarea {
+    min-height: 58px;
+    resize: vertical;
+}
+
+.collect-button {
+    width: 100%;
+    min-height: 43px;
+
+    border-radius: 11px;
+
+    background: #111827;
+    color: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    transition: 0.2s;
+}
+
+.collect-button:active {
+    transform: scale(0.98);
+}
+
+.collect-button .material-icons {
+    font-size: 17px;
+}
+
+
+/* =====================================================
+   MODAL ACTIONS
+===================================================== */
+
+.modal-actions {
+    padding: 0 17px 18px;
+}
+
+.close-button {
+    width: 100%;
+    min-height: 43px;
+
+    border-radius: 11px;
+
+    background: #f0f1f3;
+    color: #444444;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   BOTTOM NAVIGATION
+   SAME AS CUSTOMER
+===================================================== */
+
+.bottom-nav {
+    position: fixed;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    z-index: 150;
+
+    height: 70px;
+
+    padding: 7px 5px;
+
+    background: #ffffff;
+
+    border-top: 1px solid #e7e8ea;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.nav-item {
+    color: #8a8f97;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    font-size: 8px;
+}
+
+.nav-item:active {
+    transform: scale(0.95);
+}
+
+.nav-icon {
+    width: 21px;
+    height: 21px;
+
+    fill: none;
+
+    stroke: currentColor;
+
+    stroke-width: 1.7;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nav-item.active {
+    color: #111827;
+}
+
+
+/* =====================================================
+   POS CENTER BUTTON
+===================================================== */
+
+.pos-item {
+    position: relative;
+}
+
+.pos-circle {
+    width: 45px;
+    height: 45px;
+
+    margin-top: -24px;
+
+    border-radius: 50%;
+
+    background: #111827;
+    color: #ffffff;
+
+    border: 4px solid #f5f6f8;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pos-icon {
+    width: 21px;
+    height: 21px;
+
+    fill: none;
+
+    stroke: #ffffff;
+
+    stroke-width: 1.6;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pos-item > span:last-child {
+    margin-top: 1px;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (min-width: 600px) {
+
+    .due-summary {
+        grid-template-columns: repeat(4, 1fr);
+
+        max-width: 760px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .due-content {
+        max-width: 760px;
+    }
+
+    .due-modal-overlay {
+        align-items: center;
+    }
+
+    .due-modal {
+        border-radius: 20px;
+
+        max-width: 560px;
+    }
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 360px) {
+
+    .app-header {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .header-title h1 {
+        font-size: 16px;
+    }
+
+    .header-title p {
+        font-size: 10px;
+    }
+
+    .due-summary {
+        padding-left: 10px;
+        padding-right: 10px;
+
+        gap: 7px;
+    }
+
+    .summary-card {
+        min-height: 78px;
+
+        padding: 10px;
+
+        gap: 8px;
+    }
+
+    .summary-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .summary-info h3 {
+        font-size: 14px;
+    }
+
+    .summary-info p {
+        font-size: 9px;
+    }
+
+    .due-content {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .due-card-main {
+        padding: 12px 10px;
+    }
+
+    .due-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    .due-customer-info h3 {
+        font-size: 13px;
+    }
+
+    .due-card-amount {
+        min-width: 70px;
+    }
+
+    .due-card-amount strong {
+        font-size: 14px;
+    }
+
+    .due-card-footer {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+
+/* =====================================================
+   JR POS — RESOLUTION / MOBILE SAFETY PATCH
+   Target: 720×1612 Android display
+   Typical WebView CSS viewport: ~360px wide
+   Added without changing JS/business logic
+===================================================== */
+
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+/* Never let media create accidental page overflow */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+/* Flexible containers on narrow Android screens */
+@media (max-width: 430px) {
+    .container,
+    .page-container,
+    .main-container,
+    .content-container,
+    .content,
+    .page-content,
+    .main-content,
+    .section-container,
+    .card-container {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .row,
+    .form-row,
+    .action-row,
+    .button-row,
+    .filter-row,
+    .search-row,
+    .summary-row {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    input,
+    select,
+    textarea {
+        min-width: 0;
+    }
+
+    .table-wrapper,
+    .table-scroll,
+    .table-container {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        max-width: none;
+    }
+
+    /* Prevent long names/codes from forcing the viewport wider */
+    .product-name,
+    .customer-name,
+    .supplier-name,
+    .item-name,
+    .title,
+    .description,
+    td,
+    th {
+        overflow-wrap: anywhere;
+    }
+
+    /* Fixed bottom navigation must stay inside the viewport */
+    .bottom-nav {
+        left: 0;
+        right: 0;
+        max-width: 100vw;
+    }
+
+    /* Modals/dialogs stay usable on a 360px CSS viewport */
+    .modal,
+    .modal-content,
+    .dialog,
+    .popup,
+    .popup-content {
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+    }
+}
+
+/* Extra-tight phones: roughly 320–359 CSS px */
+@media (max-width: 359px) {
+    .container,
+    .page-container,
+    .main-container,
+    .content-container,
+    .content,
+    .page-content,
+    .main-content {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .bottom-nav {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .nav-item {
+        min-width: 0;
+    }
+}
+
+
+/* =====================================================
+   FIXED APP HEADER — FINAL
+   Header remains visible while page content scrolls.
+===================================================== */
+.app-header {
+    position: fixed !important;
+    top: 40px !important;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 5000 !important;
+    box-sizing: border-box;
+}
+
+/* Keep customer due modal above the fixed app header. */
+.due-modal-overlay {
+    z-index: 6000 !important;
+}
+
+body {
+    padding-top: 108px;
+}
+
+.app-header {
+    margin-top: 0 !important;
+}
+
+
+.history-meta {
+    display: block;
+    margin-top: 2px;
+    color: #777d85;
+    font-size: 9px;
+}

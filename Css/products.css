@@ -1,0 +1,116 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#182230;font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:40px}
+[hidden]{display:none !important}
+
+/* ---------- header ---------- */
+.app-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:#fff;border-bottom:1px solid #e5eaf0;box-shadow:0 3px 12px #172b4d08}
+.back-btn{width:40px;height:40px;border:0;border-radius:12px;background:#eef3fa;color:#183b66;display:grid;place-items:center;flex-shrink:0;cursor:pointer}
+.header-title{min-width:0;flex:1}
+.header-title h1{font-size:18px;margin:0 0 4px}
+.header-title p{font-size:12px;color:#718096;margin:0}
+.header-add{display:flex;align-items:center;gap:4px;border:0;border-radius:12px;background:#1769d2;color:#fff;font-weight:800;font-size:13px;padding:0 14px 0 10px;height:40px;cursor:pointer}
+.header-add .material-icons{font-size:20px}
+
+.page-wrap{max-width:760px;margin:0 auto;padding:16px}
+
+/* ---------- summary ---------- */
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.summary-card{background:#fff;border:1px solid #e7ebf1;border-radius:14px;padding:12px 6px;text-align:center;box-shadow:0 5px 18px #172b4d06}
+.summary-card strong{display:block;font-size:19px;color:#183b66}
+.summary-card span{display:block;font-size:10.5px;color:#778598;margin-top:4px}
+.summary-card.warn strong{color:#b46a00}
+.summary-card.danger strong{color:#c0392b}
+
+/* ---------- search ---------- */
+.panel{background:#fff;border:1px solid #e7ebf1;border-radius:18px;padding:14px;margin-bottom:18px;box-shadow:0 5px 18px #172b4d06}
+.search-box{display:flex;align-items:center;gap:10px;border:1px solid #dbe2ec;border-radius:12px;padding:0 12px;background:#fbfcfe}
+.search-box .material-icons{color:#77869a}
+.search-box input{height:46px;min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:14px;color:#172334}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip{border:1px solid #d9e1ec;background:#fff;color:#44546a;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.chip.active{background:#1769d2;border-color:#1769d2;color:#fff}
+
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.section-title h2{font-size:16px;margin:0}
+.section-title span{font-size:12px;color:#6f7d8e}
+
+/* ---------- product cards ---------- */
+.product-list{display:grid;gap:12px}
+.empty{padding:26px 14px;text-align:center;color:#8490a0;font-size:13px;line-height:1.7;background:#fff;border:1px dashed #d5deea;border-radius:14px}
+.p-card{background:#fff;border:1px solid #e5eaf1;border-radius:16px;padding:14px;box-shadow:0 5px 18px #172b4d06}
+.p-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.p-name{font-size:15px;font-weight:800;line-height:1.35;word-break:break-word}
+.p-price{font-size:15px;font-weight:800;color:#176b48;white-space:nowrap}
+.p-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#6f7d8e}
+.code-pill{background:#eef3fa;color:#183b66;border-radius:8px;padding:3px 8px;font-weight:700;font-family:monospace;letter-spacing:.4px}
+.stock-badge{border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800}
+.stock-badge.ok{background:#e6f6ec;color:#176b48}
+.stock-badge.low{background:#fff1d6;color:#9a5b00}
+.stock-badge.out{background:#fde7e4;color:#b3261e}
+.p-barcode{margin-top:10px;background:#fff;border:1px solid #edf0f5;border-radius:10px;padding:6px;overflow:hidden;text-align:center}
+.p-barcode svg{display:block;width:100%;max-width:280px;height:46px;margin:0 auto}
+.p-actions{display:flex;gap:8px;margin-top:12px}
+.act{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #dbe3ee;background:#f8fafc;color:#2a3a52;border-radius:11px;padding:10px 4px;font-size:12px;font-weight:700;cursor:pointer}
+.act .material-icons{font-size:18px}
+.act.del{flex:0 0 46px;color:#b3261e;border-color:#f1d0cc;background:#fff7f6}
+.act:active{background:#e9f0fa}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:#0f1a2b88;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal-card{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #0f1a2b33}
+@media(min-width:640px){.modal{align-items:center;padding:20px}.modal-card{border-radius:22px}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h2{margin:0;font-size:17px}
+.icon-btn{width:38px;height:38px;border:0;border-radius:11px;background:#eef2f7;color:#44546a;display:grid;place-items:center;cursor:pointer}
+.field{margin-bottom:13px;min-width:0}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:7px;color:#2a3a52}
+.field input[type=text],.field input[type=number]{width:100%;height:46px;border:1px solid #d5deea;border-radius:11px;padding:0 12px;font-size:15px;background:#fff;color:#172334}
+.field input:focus{outline:2px solid #1769d233;border-color:#1769d2}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:11.5px;color:#7a8798;margin:6px 0 0;line-height:1.5}
+.form-error{background:#fde7e4;color:#b3261e;border-radius:10px;padding:10px 12px;font-size:12.5px;margin:4px 0 12px;line-height:1.5}
+.modal-actions{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;height:48px;border:0;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:#1769d2;color:#fff}
+.btn.light{background:#eef2f7;color:#34445a}
+.btn .material-icons{font-size:20px}
+
+.stock-now{font-size:14px;margin:0 0 12px;color:#44546a}
+.stock-now strong{font-size:20px;color:#183b66}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.seg-btn{height:42px;border:1px solid #d5deea;background:#fff;border-radius:11px;font-weight:800;font-size:13px;color:#44546a;cursor:pointer}
+.seg-btn.active{background:#1769d2;border-color:#1769d2;color:#fff}
+.sub-title{font-size:13px;margin:20px 0 8px;color:#44546a}
+.history{display:grid;gap:6px}
+.h-row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;background:#f7f9fc;border-radius:10px;padding:9px 11px}
+.h-row .q.plus{color:#176b48;font-weight:800}
+.h-row .q.minus{color:#b3261e;font-weight:800}
+.h-row small{display:block;color:#8490a0;margin-top:2px}
+.h-empty{font-size:12.5px;color:#8a95a5;padding:8px 2px}
+
+.label-preview{display:flex;justify-content:center;margin-bottom:14px}
+.check-field{display:flex;align-items:flex-end}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 14px}
+.check input{width:20px;height:20px}
+
+/* ---------- label (shared by preview and print) ---------- */
+.label{width:50mm;height:30mm;border:1px solid #cbd5e1;background:#fff;color:#000;padding:1.6mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+.label .l-name{font-size:8pt;font-weight:700;line-height:1.1;max-height:2.3em;overflow:hidden;text-align:center;width:100%;word-break:break-word}
+.label svg{display:block;width:100%;height:11mm}
+.label .l-code{font-family:monospace;font-size:7.5pt;letter-spacing:.6px}
+.label .l-price{font-size:8.5pt;font-weight:800}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#182230;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;z-index:90;max-width:90vw;text-align:center}
+
+/* ---------- print: only the label sheet ---------- */
+.label-sheet{display:none}
+@media print{
+  body.printing-labels > *:not(#labelSheet){display:none !important}
+  body.printing-labels{background:#fff;padding:0}
+  body.printing-labels #labelSheet{display:flex !important;flex-wrap:wrap;gap:2mm}
+  body.printing-labels .label{border:1px dashed #bbb}
+  @page{margin:5mm}
+}
+
+.summary-card.value-card strong{font-size:clamp(13px,3.5vw,20px);overflow-wrap:anywhere}.p-meta .product-code-pill{background:#eef2ff;color:#3730a3;font-weight:800}
+@media(max-width:520px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta
+        name="theme-color"
+        content="#f5f6f8">
+
+    <title>Expense Management - JR POS</title>
+
+    <!-- CSS -->
+    <link
+        rel="stylesheet"
+        href="../Css/expense.css">
+
+   <link rel="stylesheet" href="../Css/fonts.css">
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         APP HEADER
+    ====================================================== -->
+
+    <header class="app-header">
+
+        <div class="header-left">
+
+            <button
+                type="button"
+                class="back-button"
+                id="backButton"
+                aria-label="Back">
+
+                <span class="material-icons">
+                    arrow_back
+                </span>
+
+            </button>
+
+
+            <div class="header-title">
+
+                <h1>
+                    Expense
+                </h1>
+
+                <p>
+                    Expense Management
+                </p>
+            </div>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="search-button"
+            id="searchButton"
+            aria-label="Search">
+
+            <span class="material-icons">
+                search
+            </span>
+
+        </button>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         SEARCH
+         Hidden Normally
+    ====================================================== -->
+
+    <div
+        class="search-container"
+        id="searchContainer">
+
+        <span class="material-icons search-icon">
+            search
+        </span>
+
+
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search expense..."
+            autocomplete="off">
+
+
+        <button
+            type="button"
+            class="close-search"
+            id="closeSearch"
+            aria-label="Close Search">
+
+            <span class="material-icons">
+                close
+            </span>
+
+        </button>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="expense-content">
+
+
+        <!-- =================================================
+             SUMMARY
+        ================================================== -->
+
+        <section class="expense-summary">
+
+
+            <!-- =========================
+                 TOTAL EXPENSE
+            ========================== -->
+
+            <div class="summary-card total-expense-card">
+
+                <div class="summary-icon">
+
+                    <span class="material-icons">
+                        receipt_long
+                    </span>
+
+                </div>
+
+
+                <div class="summary-info">
+
+                    <p>
+                        Total Expense
+                    </p>
+
+                    <h3 id="totalExpense">
+                        ৳0.00
+                    </h3>
+
+                    <span>
+                        All Expenses
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================
+                 TODAY
+            ========================== -->
+
+            <div class="summary-card small-summary-card">
+
+                <div class="summary-icon">
+
+                    <span class="material-icons">
+                        today
+                    </span>
+
+                </div>
+
+
+                <div class="summary-info">
+
+                    <p>
+                        Today
+                    </p>
+
+                    <h3 id="todayExpense">
+                        ৳0.00
+                    </h3>
+
+                    <span>
+                        Today's Expense
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================
+                 THIS MONTH
+            ========================== -->
+
+            <div class="summary-card small-summary-card">
+
+                <div class="summary-icon">
+
+                    <span class="material-icons">
+                        calendar_month
+                    </span>
+
+                </div>
+
+
+                <div class="summary-info">
+
+                    <p>
+                        This Month
+                    </p>
+
+                    <h3 id="monthExpense">
+                        ৳0.00
+                    </h3>
+
+                    <span>
+                        Monthly Expense
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================
+                 COUNT
+            ========================== -->
+
+            <div class="summary-card small-summary-card">
+
+                <div class="summary-icon">
+
+                    <span class="material-icons">
+                        format_list_numbered
+                    </span>
+
+                </div>
+
+
+                <div class="summary-info">
+
+                    <p>
+                        Count
+                    </p>
+
+                    <h3 id="expenseCount">
+                        0
+                    </h3>
+
+                    <span>
+                        Expense Records
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================
+                 AVERAGE
+            ========================== -->
+
+            <div class="summary-card small-summary-card">
+
+                <div class="summary-icon">
+
+                    <span class="material-icons">
+                        calculate
+                    </span>
+
+                </div>
+
+
+                <div class="summary-info">
+
+                    <p>
+                        Average
+                    </p>
+
+                    <h3 id="averageExpense">
+                        ৳0.00
+                    </h3>
+
+                    <span>
+                        Per Expense
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             ADD EXPENSE
+        ================================================== -->
+
+        <button
+            type="button"
+            class="add-expense-button"
+            id="addExpenseButton">
+
+            <span class="material-icons">
+                add
+            </span>
+
+            Add Expense
+
+        </button>
+
+
+
+        <!-- =================================================
+             EXPENSE LIST
+        ================================================== -->
+
+        <!-- EXPENSE DATE FILTER -->
+<section class="jr-date-filter" aria-label="Filter expenses by date" style="margin:12px 0 18px;padding:14px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;">
+          <strong style="display:block;margin-bottom:10px;">Filter expenses by date</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:end;">
+            <label style="display:grid;gap:5px;font-size:13px;">From date<input type="date" id="expenseFromDate" style="width:100%;min-height:42px;padding:8px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box;"></label>
+            <label style="display:grid;gap:5px;font-size:13px;">To date<input type="date" id="expenseToDate" style="width:100%;min-height:42px;padding:8px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box;"></label>
+            <button type="button" id="expenseApplyDateFilter" style="min-height:42px;padding:8px 14px;border:0;border-radius:8px;background:#1769e0;color:#fff;font-weight:600;">Apply Filter</button>
+            <button type="button" id="expenseClearDateFilter" style="min-height:42px;padding:8px 14px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">Clear</button>
+          </div>
+          <small id="expenseDateFilterSummary" aria-live="polite" style="display:block;margin-top:8px;color:#64748b;">All dates</small>
+        </section>
+
+<section class="list-section">
+
+
+            <div class="list-heading">
+
+                <div>
+
+                    <h2>
+                        Expense List
+                    </h2>
+
+                    <p>
+                        All expense records
+                    </p>
+
+                </div>
+
+
+                <span id="expenseListCount">
+                    0 Records
+                </span>
+
+            </div>
+
+
+
+            <!-- Expense Items -->
+
+            <div
+                class="expense-list"
+                id="expenseList">
+
+            </div>
+
+
+
+            <!-- Empty State -->
+
+            <div
+                class="empty-state"
+                id="emptyState">
+
+                <span class="material-icons">
+                    receipt_long
+                </span>
+
+
+                <h3>
+                    No Expense Found
+                </h3>
+
+
+                <p>
+                    There are no expense records yet.
+                </p>
+
+
+                <button
+                    type="button"
+                    class="empty-add-button"
+                    id="emptyAddExpense">
+
+                    <span class="material-icons">
+                        add
+                    </span>
+
+                    Add Expense
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <div class="bottom-space"></div>
+
+    </main>
+
+
+
+    <!-- =====================================================
+         ADD / EDIT EXPENSE MODAL
+    ====================================================== -->
+
+    <div
+        class="expense-modal-overlay"
+        id="expenseModal">
+
+
+        <div class="expense-modal">
+
+
+            <!-- Modal Header -->
+
+            <div class="modal-header">
+
+                <div>
+
+                    <p>
+                        Expense Management
+                    </p>
+
+                    <h2 id="modalTitle">
+                        Add Expense
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="modal-close"
+                    id="modalClose"
+                    aria-label="Close">
+
+                    <span class="material-icons">
+                        close
+                    </span>
+
+                </button>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 FORM
+            ================================================== -->
+
+            <form
+                id="expenseForm"
+                autocomplete="off">
+
+
+                <input
+                    type="hidden"
+                    id="expenseId">
+
+
+
+                <!-- Expense Name -->
+
+                <div class="form-group">
+
+                    <label for="expenseName">
+                        Expense Name
+                    </label>
+
+
+                    <div class="input-box">
+
+                        <span class="material-icons">
+                            description
+                        </span>
+
+
+                        <input
+                            type="text"
+                            id="expenseName"
+                            placeholder="Example: Shop Rent"
+                            required>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Category -->
+
+                <div class="form-group">
+
+                    <label for="expenseCategory">
+                        Category
+                    </label>
+
+
+                    <div class="input-box">
+
+                        <span class="material-icons">
+                            category
+                        </span>
+
+
+                        <select
+                            id="expenseCategory"
+                            required>
+
+                            <option
+                                value=""
+                                selected
+                                disabled>
+
+                                Select Category
+
+                            </option>
+
+                            <option value="Rent">
+                                Rent
+                            </option>
+
+                            <option value="Electricity">
+                                Electricity
+                            </option>
+
+                            <option value="Water">
+                                Water
+                            </option>
+
+                            <option value="Internet">
+                                Internet
+                            </option>
+
+                            <option value="Transport">
+                                Transport
+                            </option>
+
+                            <option value="Salary">
+                                Salary
+                            </option>
+
+                            <option value="Marketing">
+                                Marketing
+                            </option>
+
+                            <option value="Shop">
+                                Shop
+                            </option>
+
+                            <option value="Food">
+                                Food
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Amount -->
+
+                <div class="form-group">
+
+                    <label for="expenseAmount">
+                        Amount
+                    </label>
+
+
+                    <div class="input-box">
+
+                        <span class="material-icons">
+                            payments
+                        </span>
+
+
+                        <input
+                            type="number"
+                            id="expenseAmount"
+                            placeholder="0.00"
+                            min="0"
+                            step="0.01"
+                            required>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Date -->
+
+                <div class="form-group">
+
+                    <label for="expenseDate">
+                        Date
+                    </label>
+
+
+                    <div class="input-box">
+
+                        <span class="material-icons">
+                            calendar_month
+                        </span>
+
+
+                        <input
+                            type="date"
+                            id="expenseDate"
+                            required>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Note -->
+
+                <div class="form-group">
+
+                    <label for="expenseNote">
+
+                        Note
+
+                        <small>
+                            Optional
+                        </small>
+
+                    </label>
+
+
+                    <div class="textarea-box">
+
+                        <textarea
+                            id="expenseNote"
+                            rows="3"
+                            placeholder="Write a note..."></textarea>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Actions -->
+
+                <div class="modal-actions">
+
+
+                    <button
+                        type="button"
+                        class="cancel-button"
+                        id="cancelExpense">
+
+                        Cancel
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="save-button">
+
+                        <span class="material-icons">
+                            save
+                        </span>
+
+                        Save Expense
+
+                    </button>
+
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         DELETE MODAL
+    ====================================================== -->
+
+    <div
+        class="confirm-overlay"
+        id="deleteModal">
+
+
+        <div class="confirm-box">
+
+
+            <div class="confirm-icon">
+
+                <span class="material-icons">
+                    delete_outline
+                </span>
+
+            </div>
+
+
+            <h3>
+                Delete Expense?
+            </h3>
+
+
+            <p>
+                Are you sure you want to delete
+                this expense record?
+            </p>
+
+
+            <div class="confirm-actions">
+
+
+                <button
+                    type="button"
+                    class="confirm-cancel"
+                    id="cancelDelete">
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="confirm-delete"
+                    id="confirmDelete">
+
+                    Delete
+
+                </button>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BOTTOM NAVIGATION
+    ====================================================== -->
+
+    <nav class="bottom-nav">
+
+
+        <!-- Home -->
+
+        <a
+            href="dashboard.html"
+            class="nav-item">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="nav-icon">
+
+                <path
+                    d="M3 10.5L12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 19.5v-9z"/>
+
+                <path
+                    d="M9 21v-6h6v6"/>
+
+            </svg>
+
+            <span>
+                Home
+            </span>
+
+        </a>
+
+
+
+        <!-- Customers -->
+
+        <a
+            href="customers.html"
+            class="nav-item">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="nav-icon">
+
+                <circle
+                    cx="9"
+                    cy="8"
+                    r="3"/>
+
+                <circle
+                    cx="17"
+                    cy="9"
+                    r="2.5"/>
+
+                <path
+                    d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/>
+
+                <path
+                    d="M15 15.5c2.8.2 5 1.7 5 4.5"/>
+
+            </svg>
+
+            <span>
+                Customers
+            </span>
+
+        </a>
+
+
+        <!-- POS -->
+
+        <a
+            href="sale.html"
+            class="nav-item pos-item">
+
+            <div class="pos-circle">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    class="pos-icon">
+
+                    <path
+                        d="M6 9h12l2 4H4l2-4z"/>
+
+                    <rect
+                        x="4"
+                        y="13"
+                        width="16"
+                        height="6"
+                        rx="1"/>
+
+                    <rect
+                        x="8"
+                        y="4"
+                        width="8"
+                        height="4"
+                        rx="1"/>
+
+                    <circle
+                        cx="8"
+                        cy="15.5"
+                        r=".7"/>
+
+                    <circle
+                        cx="11"
+                        cy="15.5"
+                        r=".7"/>
+
+                    <circle
+                        cx="14"
+                        cy="15.5"
+                        r=".7"/>
+
+                    <circle
+                        cx="17"
+                        cy="15.5"
+                        r=".7"/>
+
+                </svg>
+
+            </div>
+
+            <span>
+                POS Sale
+            </span>
+
+        </a>
+
+
+
+        <!-- Report -->
+
+        <a
+            href="report.html"
+            class="nav-item">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="nav-icon">
+
+                <rect
+                    x="4"
+                    y="4"
+                    width="16"
+                    height="16"
+                    rx="2"/>
+
+                <path
+                    d="M8 16v-5"/>
+
+                <path
+                    d="M12 16V8"/>
+
+                <path
+                    d="M16 16v-3"/>
+
+            </svg>
+
+            <span>
+                Report
+            </span>
+
+        </a>
+
+
+
+        <!-- Expense -->
+
+        <a
+            href="expense.html"
+            class="nav-item active">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="nav-icon">
+
+                <rect
+                    x="3"
+                    y="6"
+                    width="18"
+                    height="13"
+                    rx="2"/>
+
+                <path
+                    d="M3 9h18"/>
+
+                <circle
+                    cx="15.5"
+                    cy="12.5"
+                    r="2"/>
+
+                <path
+                    d="M7 15h4"/>
+
+            </svg>
+
+            <span>
+                Expense
+            </span>
+
+        </a>
+
+
+    </nav>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+
+<script src="../Js/expense.js"></script>
+
+</body>
+
+</html>

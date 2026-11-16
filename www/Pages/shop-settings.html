@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta
+        name="theme-color"
+        content="#f5f6f8">
+
+    <title>Shop Settings - JR POS</title>
+
+
+    <!-- =========================
+         Material Icons
+    ========================== -->
+
+
+<link rel="stylesheet" href="../Css/fonts.css">
+
+    <!-- =========================
+         Shop Settings CSS
+    ========================== -->
+
+    <link
+        rel="stylesheet"
+        href="../Css/shop-settings.css">
+              <link
+        rel="stylesheet"
+        href="../Css/style.css">
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         PAGE
+    ========================== -->
+
+    <div class="shop-settings-page">
+
+
+        <!-- =========================
+             HEADER
+        ========================== -->
+
+        <header class="shop-settings-header">
+
+           <button
+            type="button"
+            class="back-btn"
+            onclick="window.location.href='dashboard.html'">
+
+            <span class="material-icons">
+                arrow_back
+            </span>
+
+        </button>
+
+            <h1>
+                Shop Settings
+            </h1>
+
+
+        </header>
+
+
+
+        <!-- =========================
+             CONTENT
+        ========================== -->
+
+        <main class="shop-settings-content">
+
+
+            <!-- =========================
+                 LOGO
+            ========================== -->
+
+            <section class="shop-logo-section">
+
+                <div class="logo-preview">
+
+                    <img
+                        id="shopLogoPreview"
+                        src="../Assets/logo.png"
+                        alt="Shop Logo">
+
+                    <div
+                        id="logoPlaceholder"
+                        class="logo-placeholder">
+
+                        <span class="material-icons">
+                            store
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <label
+                    for="shopLogo"
+                    class="logo-upload-btn">
+
+                    <span class="material-icons">
+                        photo_camera
+                    </span>
+
+                    <span>
+                        Change Logo
+                    </span>
+
+                </label>
+
+
+                <input
+                    type="file"
+                    id="shopLogo"
+                    accept="image/*"
+                    hidden>
+
+            </section>
+
+
+
+            <!-- =========================
+                 SHOP INFORMATION
+            ========================== -->
+
+            <section class="form-card">
+
+
+                <!-- =========================
+                     SHOP NAME
+                ========================== -->
+
+                <div class="form-group">
+
+                    <label for="shopName">
+                        Shop Name
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="material-icons">
+                            store
+                        </span>
+
+                        <input
+                            type="text"
+                            id="shopName"
+                            placeholder="Enter shop name"
+                            autocomplete="organization">
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================
+                     SLOGAN
+                ========================== -->
+
+                <div class="form-group">
+
+                    <label for="shopSlogan">
+                        Slogan
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="material-icons">
+                            format_quote
+                        </span>
+
+                        <input
+                            type="text"
+                            id="shopSlogan"
+                            placeholder="Enter shop slogan"
+                            autocomplete="off">
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================
+                     PHONE NUMBER
+                ========================== -->
+
+                <div class="form-group">
+
+                    <label for="shopPhone">
+                        Phone Number
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="material-icons">
+                            phone
+                        </span>
+
+                        <input
+                            type="tel"
+                            id="shopPhone"
+                            placeholder="Enter phone number"
+                            inputmode="tel"
+                            autocomplete="tel">
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================
+                     ADDRESS
+                ========================== -->
+
+                <div class="form-group">
+
+                    <label for="shopAddress">
+                        Address
+                    </label>
+
+                    <div class="textarea-wrapper">
+
+                        <span class="material-icons">
+                            location_on
+                        </span>
+
+                        <textarea
+                            id="shopAddress"
+                            rows="4"
+                            placeholder="Enter shop address"
+                            autocomplete="street-address"></textarea>
+
+                    </div>
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =========================
+                 SAVE BUTTON
+            ========================== -->
+
+            <button
+                type="button"
+                id="saveShopSettings"
+                class="save-btn">
+
+                <span class="material-icons">
+                    save
+                </span>
+
+                <span>
+                    Save Changes
+                </span>
+
+            </button>
+
+
+        </main>
+
+
+    </div>
+
+
+    <!-- =========================
+         SHOP SETTINGS JS
+    ========================== -->
+
+
+<script src="../Js/shop-settings.js"></script>
+
+</body>
+
+</html>

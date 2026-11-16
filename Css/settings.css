@@ -1,0 +1,554 @@
+/* =====================================================
+   JR POS
+   SETTINGS PAGE CSS
+   FINAL VERSION
+===================================================== */
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+
+body {
+    margin: 0;
+    background: #f5f6f8;
+    color: #1f2937;
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.settings-page {
+    width: 100%;
+    min-height: 100vh;
+    background: #f5f6f8;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.settings-header {
+    position: sticky;
+    top: 30px;
+    z-index: 100;
+
+    width: 100%;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 16px;
+
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+
+.settings-header h1 {
+    margin: 0;
+    margin-left: 12px;
+
+    font-size: 21px;
+    font-weight: 700;
+
+    color: #111827;
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.back-btn {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #f3f4f6;
+    color: #374151;
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+.back-btn:active {
+    transform: scale(0.94);
+}
+
+
+.back-btn .material-icons {
+    font-size: 23px;
+}
+
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+.settings-content {
+    width: 100%;
+    max-width: 700px;
+
+    margin: 40px auto;
+
+    padding: 20px 16px 40px;
+}
+
+
+/* =====================================================
+   SETTINGS SECTION
+===================================================== */
+
+.settings-section {
+    margin-bottom: 24px;
+}
+
+
+.settings-section:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   SECTION TITLE
+===================================================== */
+
+.section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    margin-bottom: 10px;
+
+    padding-left: 3px;
+
+    color: #374151;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+.section-title .material-icons {
+    font-size: 19px;
+    color: #6b7280;
+}
+
+
+/* =====================================================
+   SETTINGS CARD
+===================================================== */
+
+.settings-card {
+    width: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.035);
+}
+
+
+/* =====================================================
+   SETTINGS ITEM
+===================================================== */
+
+.settings-item {
+    width: 100%;
+    min-height: 78px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 13px 14px;
+
+    text-decoration: none;
+
+    background: #ffffff;
+
+    transition:
+        background 0.15s ease,
+        transform 0.1s ease;
+}
+
+
+.settings-item:active {
+    background: #f9fafb;
+}
+
+
+/* =====================================================
+   ITEM ICON
+===================================================== */
+
+.item-icon {
+    width: 44px;
+    height: 44px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: #f3f4f6;
+    color: #374151;
+}
+
+
+.item-icon .material-icons {
+    font-size: 22px;
+}
+
+
+/* =====================================================
+   ITEM INFO
+===================================================== */
+
+.item-info {
+    min-width: 0;
+
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    margin-left: 13px;
+}
+
+
+.item-title {
+    color: #111827;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    line-height: 1.3;
+}
+
+
+.item-description {
+    margin-top: 4px;
+
+    color: #6b7280;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.35;
+}
+
+
+/* =====================================================
+   ARROW
+===================================================== */
+
+.arrow {
+    flex-shrink: 0;
+
+    margin-left: 8px;
+
+    color: #9ca3af;
+
+    font-size: 23px;
+}
+
+
+/* =====================================================
+   DIVIDER
+===================================================== */
+
+.settings-card .settings-item + .settings-item {
+    border-top: 1px solid #f0f1f3;
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 360px) {
+
+    .settings-header {
+        height: 60px;
+        padding: 0 13px;
+    }
+
+
+    .settings-header h1 {
+        font-size: 19px;
+    }
+
+
+    .settings-content {
+        padding: 17px 12px 32px;
+        margin-top: 30px;
+    }
+
+
+    .settings-section {
+        margin-bottom: 20px;
+    }
+
+
+    .settings-item {
+        min-height: 72px;
+        padding: 11px 12px;
+    }
+
+
+    .item-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+    }
+
+
+    .item-icon .material-icons {
+        font-size: 20px;
+    }
+
+
+    .item-info {
+        margin-left: 11px;
+    }
+
+
+    .item-title {
+        font-size: 14px;
+    }
+
+
+    .item-description {
+        font-size: 11px;
+    }
+
+}
+
+
+/* =====================================================
+   TABLET / LARGE SCREEN
+===================================================== */
+
+@media (min-width: 768px) {
+
+    .settings-content {
+        padding-top: 28px;
+    }
+
+
+    .settings-header {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+
+    .settings-header h1 {
+        font-size: 22px;
+    }
+
+
+    .settings-section {
+        margin-bottom: 28px;
+    }
+
+
+    .settings-item {
+        min-height: 82px;
+        padding: 15px 17px;
+    }
+
+}
+
+
+/* =====================================================
+   JR POS — RESOLUTION / MOBILE SAFETY PATCH
+   Target: 720×1612 Android display
+   Typical WebView CSS viewport: ~360px wide
+   Added without changing JS/business logic
+===================================================== */
+
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+/* Never let media create accidental page overflow */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+/* Flexible containers on narrow Android screens */
+@media (max-width: 430px) {
+    .container,
+    .page-container,
+    .main-container,
+    .content-container,
+    .content,
+    .page-content,
+    .main-content,
+    .section-container,
+    .card-container {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .row,
+    .form-row,
+    .action-row,
+    .button-row,
+    .filter-row,
+    .search-row,
+    .summary-row {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    input,
+    select,
+    textarea {
+        min-width: 0;
+    }
+
+    .table-wrapper,
+    .table-scroll,
+    .table-container {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        max-width: none;
+    }
+
+    /* Prevent long names/codes from forcing the viewport wider */
+    .product-name,
+    .customer-name,
+    .supplier-name,
+    .item-name,
+    .title,
+    .description,
+    td,
+    th {
+        overflow-wrap: anywhere;
+    }
+
+    /* Fixed bottom navigation must stay inside the viewport */
+    .bottom-nav {
+        left: 0;
+        right: 0;
+        max-width: 100vw;
+    }
+
+    /* Modals/dialogs stay usable on a 360px CSS viewport */
+    .modal,
+    .modal-content,
+    .dialog,
+    .popup,
+    .popup-content {
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+    }
+}
+
+/* Extra-tight phones: roughly 320–359 CSS px */
+@media (max-width: 359px) {
+    .container,
+    .page-container,
+    .main-container,
+    .content-container,
+    .content,
+    .page-content,
+    .main-content {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .bottom-nav {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .nav-item {
+        min-width: 0;
+    }
+}
+
+
+/* =====================================================
+   FIXED APP HEADER — FINAL
+   Header remains visible while page content scrolls.
+===================================================== */
+.settings-header {
+    position: fixed !important;
+    top: 30px !important;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 5000 !important;
+    box-sizing: border-box;
+}
+body {
+    padding-top: 94px;
+}

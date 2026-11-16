@@ -1,0 +1,1061 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color"
+          content="#f5f6f8">
+
+    <title>Purchase Management - JR POS</title>
+
+    <link rel="stylesheet"
+          href="../Css/fonts.css">
+          <link rel="stylesheet" href="../Css/style.css">
+    <link rel="stylesheet"
+          href="../Css/purchase.css">
+</head>
+
+<body>
+
+<header class="app-header">
+
+    <div class="header-left">
+
+        <a
+            type="button"
+            class="back-btn"
+            onclick="window.location.href='dashboard.html'">
+
+            <span class="material-icons">
+                arrow_back
+            </span>
+
+        </a>
+
+        <div class="header-title">
+
+            <h1>Purchase</h1>
+
+            <span>Purchase Management</span>
+
+        </div>
+
+    </div>
+
+    <button type="button"
+            id="searchButton"
+            class="search-button">
+
+        <span class="material-icons">
+            search
+        </span>
+
+    </button>
+
+</header>
+
+
+<div id="searchContainer"
+     class="search-container">
+
+    <span class="material-icons">
+        search
+    </span>
+
+    <input type="search"
+           id="searchInput"
+           placeholder="Search supplier..."
+           autocomplete="off">
+
+    <button type="button"
+            id="closeSearch">
+
+        <span class="material-icons">
+            close
+        </span>
+
+
+    </button>
+
+</div>
+
+
+<main class="purchase-content">
+
+
+    <!-- SUMMARY -->
+
+    <section class="purchase-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                <span class="material-icons">
+                    today
+                </span>
+            </div>
+
+            <div class="summary-info">
+                <span>Today Purchase</span>
+
+                <strong id="todayPurchase">
+                    ৳0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                <span class="material-icons">
+                    calendar_month
+                </span>
+            </div>
+
+            <div class="summary-info">
+                <span>This Month</span>
+
+                <strong id="monthlyPurchase">
+                    ৳0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                <span class="material-icons">
+                    calendar_today
+                </span>
+            </div>
+
+            <div class="summary-info">
+                <span>This Year</span>
+
+                <strong id="yearlyPurchase">
+                    ৳0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                <span class="material-icons">
+                    shopping_cart
+                </span>
+            </div>
+
+            <div class="summary-info">
+                <span>Total Purchase</span>
+
+                <strong id="totalPurchase">
+                    ৳0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                <span class="material-icons">
+                    paid
+                </span>
+            </div>
+
+            <div class="summary-info">
+                <span>Total Paid</span>
+
+                <strong id="totalPaid">
+                    ৳0.00
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+                <span class="material-icons">
+                    account_balance_wallet
+                </span>
+            </div>
+
+            <div class="summary-info">
+                <span>Total Due</span>
+
+                <strong id="totalDue">
+                    ৳0.00
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ADD PURCHASE -->
+
+    <button type="button"
+            id="addPurchaseButton"
+            class="add-purchase-button">
+
+        <span class="material-icons">
+            add
+        </span>
+
+        Add Purchase
+
+    </button>
+
+
+    <!-- LIST -->
+
+    <!-- PURCHASE DATE FILTER -->
+<section class="jr-date-filter" aria-label="Filter purchases by date" style="margin:12px 0 18px;padding:14px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;">
+          <strong style="display:block;margin-bottom:10px;">Filter purchases by date</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:end;">
+            <label style="display:grid;gap:5px;font-size:13px;">From date<input type="date" id="purchaseFromDate" style="width:100%;min-height:42px;padding:8px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box;"></label>
+            <label style="display:grid;gap:5px;font-size:13px;">To date<input type="date" id="purchaseToDate" style="width:100%;min-height:42px;padding:8px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box;"></label>
+            <button type="button" id="purchaseApplyDateFilter" style="min-height:42px;padding:8px 14px;border:0;border-radius:8px;background:#1769e0;color:#fff;font-weight:600;">Apply Filter</button>
+            <button type="button" id="purchaseClearDateFilter" style="min-height:42px;padding:8px 14px;border:1px solid #d1d5db;border-radius:8px;background:#fff;">Clear</button>
+          </div>
+          <small id="purchaseDateFilterSummary" aria-live="polite" style="display:block;margin-top:8px;color:#64748b;">All dates</small>
+        </section>
+
+<section class="list-section">
+
+        <div class="list-heading">
+
+            <div>
+
+                <h2>Purchase List</h2>
+
+                <p>
+                    Tap a purchase to view details
+                </p>
+
+            </div>
+
+            <span id="purchaseListCount">
+                0 Records
+            </span>
+
+        </div>
+
+
+        <div id="purchaseList"
+             class="purchase-list">
+        </div>
+
+
+        <div id="emptyState"
+             class="empty-state">
+
+            <span class="material-icons">
+                shopping_cart
+            </span>
+
+            <h3>No Purchase Found</h3>
+
+            <p>Add your first purchase record.</p>
+
+            <button type="button"
+                    id="emptyAddPurchase"
+                    class="empty-add-button">
+
+                <span class="material-icons">
+                    add
+                </span>
+
+                Add Purchase
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="bottom-space"></div>
+
+</main>
+
+
+<!-- ADD / EDIT MODAL -->
+
+<div id="purchaseModal"
+     class="purchase-modal-overlay">
+
+    <div class="purchase-modal">
+
+        <div class="modal-header">
+
+            <div>
+
+                <p>Purchase Management</p>
+
+                <h2 id="modalTitle">
+                    Add Purchase
+                </h2>
+
+            </div>
+
+            <button type="button"
+                    id="modalClose"
+                    class="modal-close">
+
+                <span class="material-icons">
+                    close
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <form id="purchaseForm"
+              autocomplete="off">
+
+            <input type="hidden"
+                   id="purchaseId">
+
+
+            <!-- SUPPLIER -->
+
+            <div class="form-group">
+
+                <label for="supplierName">
+                    Supplier Name
+                </label>
+
+                <div class="input-box">
+
+                    <span class="material-icons">
+                        business
+                    </span>
+
+                    <input type="text"
+                           id="supplierName"
+                           placeholder="Enter supplier name"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <!-- DATE -->
+
+            <div class="form-group">
+
+                <label for="purchaseDate">
+                    Purchase Date
+                </label>
+
+                <div class="input-box">
+
+                    <span class="material-icons">
+                        calendar_month
+                    </span>
+
+                    <input type="date"
+                           id="purchaseDate"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCTS -->
+
+            <div class="products-section">
+
+                <div class="products-heading">
+
+                    <div>
+
+                        <h3>Products</h3>
+
+                        <p>
+                            Add one or more products
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            id="addProductButton"
+                            class="add-product-button">
+
+                        <span class="material-icons">
+                            add
+                        </span>
+
+                        Add Product
+
+                    </button>
+
+                </div>
+
+
+                <div id="productRows"
+                     class="product-rows">
+                </div>
+
+            </div>
+
+
+            <!-- TOTAL -->
+
+            <div class="purchase-total-box">
+
+                <span>Total Purchase</span>
+
+                <strong id="formTotalAmount">
+                    ৳0.00
+                </strong>
+
+            </div>
+
+
+            <!-- PAID -->
+
+            <div class="form-group">
+
+                <label for="paidAmount">
+                    Paid Amount
+                </label>
+
+                <div class="input-box">
+
+                    <span class="material-icons">
+                        paid
+                    </span>
+
+                    <input type="number"
+                           id="paidAmount"
+                           min="0"
+                           step="0.01"
+                           value="0"
+                           placeholder="0.00">
+
+                </div>
+
+            </div>
+
+
+            <!-- DUE -->
+
+            <div class="purchase-due-box">
+
+                <span>Due Amount</span>
+
+                <strong id="formDueAmount">
+                    ৳0.00
+                </strong>
+
+            </div>
+
+
+            <!-- NOTE -->
+
+            <div class="form-group">
+
+                <label for="purchaseNote">
+                    Note
+                    <small>Optional</small>
+                </label>
+
+                <div class="textarea-box">
+
+                    <textarea id="purchaseNote"
+                              rows="3"
+                              placeholder="Write a note..."></textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        id="cancelPurchase"
+                        class="cancel-button">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="save-button">
+
+                    <span class="material-icons">
+                        save
+                    </span>
+
+                    Save Purchase
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- DETAILS -->
+
+<div id="detailsModal"
+     class="purchase-modal-overlay">
+
+    <div class="purchase-modal details-modal">
+
+        <div class="modal-header">
+
+            <div>
+
+                <p>Purchase Details</p>
+
+                <h2>Purchase Information</h2>
+
+            </div>
+
+            <button type="button"
+                    id="detailsClose"
+                    class="modal-close">
+
+                <span class="material-icons">
+                    close
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <div id="purchaseDetails"
+             class="purchase-details">
+        </div>
+
+
+        <div class="details-actions">
+
+    <button type="button"
+            id="payDueButton"
+            class="pay-due-button">
+
+        <span class="material-icons">
+            payments
+        </span>
+
+        Pay Due
+
+    </button>
+
+
+    <button type="button"
+            id="editPurchaseButton"
+            class="edit-button">
+
+        <span class="material-icons">
+            edit
+        </span>
+
+        Edit
+
+    </button>
+
+
+    <button type="button"
+            id="deletePurchaseButton"
+            class="delete-button">
+
+        <span class="material-icons">
+            delete
+        </span>
+
+        Delete
+
+    </button>
+
+</div>
+    </div>
+
+</div>
+
+
+
+
+
+
+<!-- SUPPLIER DUE PAYMENT -->
+
+<div id="paymentModal"
+     class="purchase-modal-overlay">
+
+    <div class="purchase-modal payment-modal">
+
+        <div class="modal-header">
+
+            <div>
+
+                <p>Supplier Payment</p>
+
+                <h2>Pay Due</h2>
+
+            </div>
+
+            <button type="button"
+                    id="paymentModalClose"
+                    class="modal-close">
+
+                <span class="material-icons">
+                    close
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <form id="paymentForm"
+              autocomplete="off">
+
+            <div class="payment-supplier-box">
+
+                <span>Supplier</span>
+
+                <strong id="paymentSupplier">
+                    -
+                </strong>
+
+            </div>
+
+
+            <div class="payment-due-box">
+
+                <span>Current Due</span>
+
+                <strong id="paymentCurrentDue">
+                    ৳0.00
+                </strong>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="paymentAmount">
+                    Payment Amount
+                </label>
+
+                <div class="input-box">
+
+                    <span class="material-icons">
+                        payments
+                    </span>
+
+                    <input type="number"
+                           id="paymentAmount"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="0.00"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="paymentDate">
+                    Payment Date
+                </label>
+
+                <div class="input-box">
+
+                    <span class="material-icons">
+                        calendar_month
+                    </span>
+
+                    <input type="date"
+                           id="paymentDate"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="paymentMethod">
+                    Payment Method
+                </label>
+
+                <div class="input-box">
+
+                    <span class="material-icons">
+                        account_balance_wallet
+                    </span>
+
+                    <select id="paymentMethod">
+
+                        <option value="Cash">
+                            Cash
+                        </option>
+
+                        <option value="Bank">
+                            Bank
+                        </option>
+
+                        <option value="Mobile Banking">
+                            Mobile Banking
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="paymentNote">
+                    Note
+                    <small>Optional</small>
+                </label>
+
+                <div class="textarea-box">
+
+                    <textarea id="paymentNote"
+                              rows="2"
+                              placeholder="Write a note..."></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        id="cancelPayment"
+                        class="cancel-button">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="save-button">
+
+                    <span class="material-icons">
+                        payments
+                    </span>
+
+                    Confirm Payment
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- DELETE -->
+
+<div id="deleteModal"
+     class="confirm-overlay">
+
+    <div class="confirm-box">
+
+        <div class="confirm-icon">
+
+            <span class="material-icons">
+                delete_outline
+            </span>
+
+        </div>
+
+        <h3>Delete Purchase?</h3>
+
+        <p>
+            This purchase record will be permanently deleted.
+        </p>
+
+        <div class="confirm-actions">
+
+            <button type="button"
+                    id="cancelDelete"
+                    class="confirm-cancel">
+
+                Cancel
+
+            </button>
+
+            <button type="button"
+                    id="confirmDelete"
+                    class="confirm-delete">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- BOTTOM NAV -->
+
+<nav class="bottom-nav">
+
+
+    <!-- HOME -->
+
+    <a
+        href="dashboard.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <path
+                d="M3 10.5L12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 19.5v-9z"/>
+
+            <path
+                d="M9 21v-6h6v6"/>
+
+        </svg>
+
+        <span>
+            Home
+        </span>
+
+    </a>
+
+
+    <!-- CUSTOMERS -->
+
+    <a
+        href="customers.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <circle
+                cx="9"
+                cy="8"
+                r="3"/>
+
+            <circle
+                cx="17"
+                cy="9"
+                r="2.5"/>
+
+            <path
+                d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/>
+
+            <path
+                d="M15 15.5c2.8.2 5 1.7 5 4.5"/>
+
+        </svg>
+
+        <span>
+            Customers
+        </span>
+
+    </a>
+
+
+    <!-- POS -->
+
+    <a
+        href="sale.html"
+        class="nav-item pos-item">
+
+        <div class="pos-circle">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="pos-icon">
+
+                <path
+                    d="M6 9h12l2 4H4l2-4z"/>
+
+                <rect
+                    x="4"
+                    y="13"
+                    width="16"
+                    height="6"
+                    rx="1"/>
+
+                <rect
+                    x="8"
+                    y="4"
+                    width="8"
+                    height="4"
+                    rx="1"/>
+
+                <circle
+                    cx="8"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="11"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="14"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="17"
+                    cy="15.5"
+                    r=".7"/>
+
+            </svg>
+
+        </div>
+
+        <span>
+            POS Sale
+        </span>
+
+    </a>
+
+
+    <!-- REPORT -->
+
+    <a
+        href="report.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <rect
+                x="4"
+                y="4"
+                width="16"
+                height="16"
+                rx="2"/>
+
+            <path
+                d="M8 16v-5"/>
+
+            <path
+                d="M12 16V8"/>
+
+            <path
+                d="M16 16v-3"/>
+
+        </svg>
+
+        <span>
+            Report
+        </span>
+
+    </a>
+
+
+    <!-- EXPENSE -->
+
+    <a
+        href="expense.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <rect
+                x="3"
+                y="6"
+                width="18"
+                height="13"
+                rx="2"/>
+
+            <path
+                d="M3 9h18"/>
+
+            <circle
+                cx="15.5"
+                cy="12.5"
+                r="2"/>
+
+            <path
+                d="M7 15h4"/>
+
+        </svg>
+
+        <span>
+            Expense
+        </span>
+
+    </a>
+
+</nav>
+
+
+
+<!-- TOAST -->
+
+<div id="purchaseToast"
+     class="purchase-toast">
+
+    <span class="material-icons">
+        check_circle
+    </span>
+
+    <span id="purchaseToastMessage">
+        Purchase saved
+    </span>
+
+</div>
+
+
+<script src="../Js/purchase.js"></script>
+
+</body>
+</html>

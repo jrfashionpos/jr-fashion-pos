@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="bn"><head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Printer Settings - JR POS</title><link rel="stylesheet" href="../Css/fonts.css"><link rel="stylesheet" href="../Css/style.css">
+<link rel="stylesheet" href="../Css/dashboard.css">
+<link rel="stylesheet" href="../Css/shared-shell-page.css"></head><body>
+<header class="dashboard-header">
+
+    <div class="logo-box">
+
+        <img
+            id="dashboardShopLogo"
+            src="../Assets/logo.png"
+            alt="Shop Logo">
+
+    </div>
+
+
+    <div class="shop-info">
+
+        <h1 id="dashboardShopName">
+            JR POS
+        </h1>
+
+        <p id="dashboardShopSlogan">
+            Shop Dashboard
+        </p>
+
+    </div>
+
+
+    <div class="header-date">
+
+        <a
+            href="settings.html"
+            class="settings-link">
+
+            <span class="material-icons">
+                settings
+            </span>
+
+        </a>
+
+    </div>
+
+</header>
+
+<section class="shared-page-toolbar">
+  <div class="shared-page-heading">
+    <h2>Barcode Printer</h2>
+    <p>Bluetooth Thermal Printer Settings</p>
+  </div>
+  <div class="shared-page-actions">
+    <button type="button" class="shared-action secondary" onclick="location.href='dashboard.html'">Home</button>
+    <button type="button" class="shared-action ghost" onclick="location.href='products.html'">← Products</button>
+  </div>
+</section>
+
+<main class="printer-page-content">
+<div class="card"><h3>Printer Connection</h3><p id="status" class="status bad">Disconnected</p><button class="btn" id="search">Search Paired Printers</button><button class="btn secondary" id="connect" disabled>Connect</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button><div id="devices"><p class="muted">প্রথমে Android Bluetooth Settings থেকে প্রিন্টার Pair করুন।</p></div></div>
+<div class="card"><h3>Test Print</h3><p class="muted">38×25 mm Barcode Label printer test command পাঠাবে।</p><button class="btn" id="test" disabled>Print Test Label</button></div>
+<div class="card"><button class="btn secondary" onclick="location.href='products.html'">Back to Products</button></div></main>
+<nav class="bottom-nav">
+
+
+    <!-- HOME -->
+
+    <a
+        href="dashboard.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <path
+                d="M3 10.5L12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 19.5v-9z"/>
+
+            <path
+                d="M9 21v-6h6v6"/>
+
+        </svg>
+
+        <span>
+            Home
+        </span>
+
+    </a>
+
+
+    <!-- CUSTOMERS -->
+
+    <a
+        href="customers.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <circle
+                cx="9"
+                cy="8"
+                r="3"/>
+
+            <circle
+                cx="17"
+                cy="9"
+                r="2.5"/>
+
+            <path
+                d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/>
+
+            <path
+                d="M15 15.5c2.8.2 5 1.7 5 4.5"/>
+
+        </svg>
+
+        <span>
+            Customers
+        </span>
+
+    </a>
+
+
+    <!-- POS -->
+
+    <a
+        href="sale.html"
+        class="nav-item pos-item">
+
+        <div class="pos-circle">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="pos-icon">
+
+                <path
+                    d="M6 9h12l2 4H4l2-4z"/>
+
+                <rect
+                    x="4"
+                    y="13"
+                    width="16"
+                    height="6"
+                    rx="1"/>
+
+                <rect
+                    x="8"
+                    y="4"
+                    width="8"
+                    height="4"
+                    rx="1"/>
+
+                <circle
+                    cx="8"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="11"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="14"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="17"
+                    cy="15.5"
+                    r=".7"/>
+
+            </svg>
+
+        </div>
+
+        <span>
+            POS Sale
+        </span>
+
+    </a>
+
+
+    <!-- REPORT -->
+
+    <a
+        href="report.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <rect
+                x="4"
+                y="4"
+                width="16"
+                height="16"
+                rx="2"/>
+
+            <path
+                d="M8 16v-5"/>
+
+            <path
+                d="M12 16V8"/>
+
+            <path
+                d="M16 16v-3"/>
+
+        </svg>
+
+        <span>
+            Report
+        </span>
+
+    </a>
+
+
+    <!-- EXPENSE -->
+
+    <a
+        href="expense.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <rect
+                x="3"
+                y="6"
+                width="18"
+                height="13"
+                rx="2"/>
+
+            <path
+                d="M3 9h18"/>
+
+            <circle
+                cx="15.5"
+                cy="12.5"
+                r="2"/>
+
+            <path
+                d="M7 15h4"/>
+
+        </svg>
+
+        <span>
+            Expense
+        </span>
+
+    </a>
+
+</nav>
+</body></html>

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta
+        name="theme-color"
+        content="#f5f6f8">
+
+    <title>Dashboard - JR POS</title>
+
+
+    <!-- =========================================
+         LOCAL CSS ONLY
+         NO INTERNET / CDN / GOOGLE FONT
+    ========================================== -->
+<link rel="stylesheet" href="../Css/fonts.css">
+    <link
+        rel="stylesheet"
+        href="../Css/dashboard.css">
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+====================================================== -->
+
+<header class="dashboard-header">
+
+    <div class="logo-box">
+
+        <img
+            id="dashboardShopLogo"
+            src="../Assets/logo.png"
+            alt="Shop Logo">
+
+    </div>
+
+
+    <div class="shop-info">
+
+        <h1 id="dashboardShopName">
+            JR POS
+        </h1>
+
+        <p id="dashboardShopSlogan">
+            Shop Dashboard
+        </p>
+
+    </div>
+
+
+    <div class="header-date">
+
+        <a
+            href="settings.html"
+            class="settings-link">
+
+            <span class="material-icons">
+                settings
+            </span>
+
+        </a>
+
+    </div>
+
+</header>
+
+
+
+<!-- =====================================================
+     MAIN
+====================================================== -->
+
+<main class="dashboard-container">
+
+
+    <!-- =================================================
+         TODAY OVERVIEW
+    ================================================== -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Today Overview
+                </h2>
+
+                <p id="todayDate">
+                    Loading...
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="overview-grid">
+
+
+            <!-- TOTAL SALES -->
+
+            <div class="overview-card sales-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        point_of_sale
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Total Sales
+                    </span>
+
+                    <strong id="todayTotalSales">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Today's total sales
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- SALE PAID -->
+
+            <div class="overview-card paid-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        payments
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Sale Paid
+                    </span>
+
+                    <strong id="todaySalePaid">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Paid from today's sales
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- NEW DUE -->
+
+            <div class="overview-card due-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        account_balance_wallet
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        New Due
+                    </span>
+
+                    <strong id="todayNewDue">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        New due from today's sales
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- DUE COLLECTION -->
+
+            <div class="overview-card collection-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        currency_exchange
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Due Collection
+                    </span>
+
+                    <strong id="todayDueCollected">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Collected from old due
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- CASH IN -->
+
+            <div class="overview-card cash-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        account_balance
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Cash In
+                    </span>
+
+                    <strong id="todayTotalCash">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Sale Paid + Due Collection
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROFIT -->
+
+            <div class="overview-card profit-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        trending_up
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Profit
+                    </span>
+
+                    <strong id="todayProfit">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Today's profit
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- EXPENSE -->
+
+            <div class="overview-card expense-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        receipt_long
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Expense
+                    </span>
+
+                    <strong id="todayExpense">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Today's expense
+                    </small>
+
+                </div>
+
+            </div>
+            
+           <!--Purchases-->  
+            
+            <!-- PURCHASE -->
+
+<div class="overview-card purchase-card">
+    
+    <div class="card-icon">
+        
+        <span class="material-icons">
+            shopping_cart
+        </span>
+        
+    </div>
+    
+    <div class="card-content">
+        
+        <span class="card-label">
+            Purchase
+        </span>
+        
+        <strong id="todayPurchase">
+            ৳0
+        </strong>
+        
+        <small>
+            Today's total purchase
+        </small>
+        
+    </div>
+    
+</div>
+            
+            
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         CURRENT DUE
+    ================================================== -->
+
+    <section class="dashboard-section">
+
+        <div class="current-due-card">
+
+            <div class="current-due-left">
+
+                <div class="current-due-icon">
+
+                    <span class="material-icons">
+                        pending_actions
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <span>
+                        Current Due
+                    </span>
+
+                    <small>
+                        Opening Due + New Due − Due Collection
+                    </small>
+
+                </div>
+
+            </div>
+
+            <strong id="currentDue">
+                ৳0
+            </strong>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         MONTH OVERVIEW
+    ================================================== -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Month Overview
+                </h2>
+
+                <p id="monthlyName">
+                    Current Month
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="overview-grid">
+
+
+            <!-- MONTH TOTAL SALES -->
+
+            <div class="overview-card sales-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        bar_chart
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Total Sales
+                    </span>
+
+                    <strong id="monthlyTotalSales">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        This month's total sales
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTH SALE PAID -->
+
+            <div class="overview-card paid-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        payments
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Sale Paid
+                    </span>
+
+                    <strong id="monthlySalePaid">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Paid from this month's sales
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTH NEW DUE -->
+
+            <div class="overview-card due-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        credit_score
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        New Due
+                    </span>
+
+                    <strong id="monthlyNewDue">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        New due this month
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTH DUE COLLECTION -->
+
+            <div class="overview-card collection-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        savings
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Due Collection
+                    </span>
+
+                    <strong id="monthlyDueCollected">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Collected this month
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTH CASH IN -->
+
+            <div class="overview-card cash-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        account_balance
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Cash In
+                    </span>
+
+                    <strong id="monthlyTotalCash">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        Sale Paid + Due Collection
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTH PROFIT -->
+
+            <div class="overview-card profit-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        analytics
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Profit
+                    </span>
+
+                    <strong id="monthlyProfit">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        This month's profit
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTH EXPENSE -->
+
+            <div class="overview-card expense-card">
+
+                <div class="card-icon">
+
+                    <span class="material-icons">
+                        receipt
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <span class="card-label">
+                        Expense
+                    </span>
+
+                    <strong id="monthlyExpense">
+                        ৳0
+                    </strong>
+
+                    <small>
+                        This month's expense
+                    </small>
+
+                </div>
+
+            </div>
+            
+            
+            <!-- MONTH PURCHASE -->
+
+<div class="overview-card purchase-card">
+    
+    <div class="card-icon">
+        
+        <span class="material-icons">
+            shopping_cart
+        </span>
+        
+    </div>
+    
+    <div class="card-content">
+        
+        <span class="card-label">
+            Purchase
+        </span>
+        
+        <strong id="monthlyPurchase">
+            ৳0
+        </strong>
+        
+        <small>
+            This month's total purchase
+        </small>
+        
+    </div>
+    
+</div>
+            
+            
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         RECENT SALES
+    ================================================== -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Recent Sales
+                </h2>
+
+                <p>
+                    Latest sales transactions
+                </p>
+
+            </div>
+
+            <a
+                href="sale-list.html"
+                class="view-all-btn">
+
+                View All
+
+            </a>
+
+        </div>
+
+
+        <div
+            id="recentSales"
+            class="recent-sales-list">
+
+            <div class="empty-state">
+
+                <span class="material-icons">
+                    receipt_long
+                </span>
+
+                <p>
+                    No sales yet
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         QUICK MENU
+    ================================================== -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Quick Menu
+                </h2>
+
+                <p>
+                    Frequently used options
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="quick-menu">
+
+
+    <a
+        href="return.html"
+        class="quick-item">
+
+        <span class="material-icons">assignment_return</span>
+
+        <span>Sales Return</span>
+
+    </a>
+
+
+    <a
+        href="return-list.html"
+        class="quick-item">
+
+        <span class="material-icons">history</span>
+
+        <span>Return History</span>
+
+    </a>
+
+
+    <a
+        href="sale-list.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            add_shopping_cart
+        </span>
+
+        <span>
+            Sale List
+        </span>
+
+    </a>
+
+
+    <a
+        href="purchase.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            shopping_cart
+        </span>
+
+        <span>
+            Purchase List
+        </span>
+
+    </a>
+
+
+    <a
+        href="due.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            account_balance_wallet
+        </span>
+
+        <span>
+            Due List
+        </span>
+
+    </a>
+
+
+    <a
+        href="customers.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            people
+        </span>
+
+        <span>
+            Customer List
+        </span>
+
+    </a>
+
+
+    <a
+        href="report.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            assessment
+        </span>
+
+        <span>
+            Reports
+        </span>
+
+    </a>
+
+
+    <a
+        href="expense.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            receipt_long
+        </span>
+
+        <span>
+            Expense List
+        </span>
+
+    </a>
+
+
+    <a
+        href="products.html"
+        class="quick-item">
+
+        <span class="material-icons">
+            inventory_2
+        </span>
+
+        <span>
+            Products
+        </span>
+
+    </a>
+
+
+    <a
+        href="printer-settings.html"
+        class="quick-item">
+
+        <span class="material-icons">print</span>
+
+        <span>
+            Thermal Printer
+        </span>
+
+    </a>
+
+
+    <a
+        href="products.html#low"
+        class="quick-item">
+
+        <span class="material-icons">
+            warning_amber
+        </span>
+
+        <span>
+            Low Stock
+        </span>
+
+    </a>
+
+</div>
+
+    </section>
+
+
+</main>
+
+
+
+<!-- =====================================================
+     BOTTOM NAVIGATION
+====================================================== -->
+
+<nav class="bottom-nav">
+
+
+    <!-- HOME -->
+
+    <a
+        href="dashboard.html"
+        class="nav-item active">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <path
+                d="M3 10.5L12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 19.5v-9z"/>
+
+            <path
+                d="M9 21v-6h6v6"/>
+
+        </svg>
+
+        <span>
+            Home
+        </span>
+
+    </a>
+
+
+    <!-- CUSTOMERS -->
+
+    <a
+        href="customers.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <circle
+                cx="9"
+                cy="8"
+                r="3"/>
+
+            <circle
+                cx="17"
+                cy="9"
+                r="2.5"/>
+
+            <path
+                d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/>
+
+            <path
+                d="M15 15.5c2.8.2 5 1.7 5 4.5"/>
+
+        </svg>
+
+        <span>
+            Customers
+        </span>
+
+    </a>
+
+
+    <!-- POS -->
+
+    <a
+        href="sale.html"
+        class="nav-item pos-item">
+
+        <div class="pos-circle">
+
+            <svg
+                viewBox="0 0 24 24"
+                class="pos-icon">
+
+                <path
+                    d="M6 9h12l2 4H4l2-4z"/>
+
+                <rect
+                    x="4"
+                    y="13"
+                    width="16"
+                    height="6"
+                    rx="1"/>
+
+                <rect
+                    x="8"
+                    y="4"
+                    width="8"
+                    height="4"
+                    rx="1"/>
+
+                <circle
+                    cx="8"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="11"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="14"
+                    cy="15.5"
+                    r=".7"/>
+
+                <circle
+                    cx="17"
+                    cy="15.5"
+                    r=".7"/>
+
+            </svg>
+
+        </div>
+
+        <span>
+            POS Sale
+        </span>
+
+    </a>
+
+
+    <!-- REPORT -->
+
+    <a
+        href="report.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <rect
+                x="4"
+                y="4"
+                width="16"
+                height="16"
+                rx="2"/>
+
+            <path
+                d="M8 16v-5"/>
+
+            <path
+                d="M12 16V8"/>
+
+            <path
+                d="M16 16v-3"/>
+
+        </svg>
+
+        <span>
+            Report
+        </span>
+
+    </a>
+
+
+    <!-- EXPENSE -->
+
+    <a
+        href="expense.html"
+        class="nav-item">
+
+        <svg
+            viewBox="0 0 24 24"
+            class="nav-icon">
+
+            <rect
+                x="3"
+                y="6"
+                width="18"
+                height="13"
+                rx="2"/>
+
+            <path
+                d="M3 9h18"/>
+
+            <circle
+                cx="15.5"
+                cy="12.5"
+                r="2"/>
+
+            <path
+                d="M7 15h4"/>
+
+        </svg>
+
+        <span>
+            Expense
+        </span>
+
+    </a>
+
+</nav>
+
+
+
+<!-- =====================================================
+     LOCAL JAVASCRIPT ONLY
+====================================================== -->
+
+<script src="../Js/due-core.js"></script>
+
+<script src="../Js/dashboard.js"></script>
+
+
+</body>
+
+</html>

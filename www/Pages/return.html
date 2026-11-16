@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../Js/supabase-config.js"></script>
+<script src="../Js/online-sync.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#f5f6f8"><title>Return Management - JR POS</title><link rel="stylesheet" href="../Css/return.css"><link rel="stylesheet" href="../Css/fonts.css"></head>
+<body>
+<header class="app-header"><button class="back-button" id="backButton" aria-label="Back"><span class="material-icons">arrow_back</span></button><div class="header-title"><h1>Return Management</h1><p>Find a sale and return items</p></div><a class="header-link" href="return-list.html">Return List</a></header>
+<main class="page-wrap">
+<section class="search-panel"><label for="returnSearch">Search sold items</label><div class="search-box"><span class="material-icons">search</span><input id="returnSearch" type="search" placeholder="Invoice, customer name, mobile or product name..." autocomplete="off"></div><p class="hint">যেটা মনে আছে—ইনভয়েস, কাস্টমারের নাম, মোবাইল বা পণ্যের নাম—সেটা লিখুন।</p></section>
+<section><div class="section-title"><h2>Matching Sales</h2><span id="resultCount">0 found</span></div><div id="saleResults" class="result-list"><div class="empty">বিক্রির তথ্য খুঁজতে উপরের ঘরে লিখুন।</div></div></section>
+<section id="selectedPanel" class="selected-panel" hidden><div class="section-title"><div><h2 id="selectedInvoice">Invoice</h2><p id="selectedCustomer"></p></div><button id="clearSelected" class="light-button" type="button">Close</button></div><div id="selectedItems" class="item-list"></div></section>
+<section class="ledger-section"><div class="section-title"><div><h2>Recent Returns</h2><p>Saved return records</p></div><a href="return-list.html">View all</a></div><div id="recentReturns" class="return-list"></div></section>
+</main>
+<script src="../Js/return-core.js"></script>
+<script src="../Js/return.js"></script></body></html>

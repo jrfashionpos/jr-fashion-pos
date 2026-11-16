@@ -1,0 +1,28 @@
+
+/* Shared JR POS page shell: same dashboard header and bottom navigation */
+body { padding-top: 0 !important; padding-bottom: 94px !important; }
+.dashboard-header { top: 0 !important; }
+.shared-page-toolbar {
+  max-width: 900px; margin: 96px auto 14px; padding: 12px 16px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  background:#fff; border:1px solid #e8ebf0; border-radius:16px;
+  box-shadow:0 4px 16px rgba(20,30,50,.05);
+}
+.shared-page-heading { min-width:0; flex:1; }
+.shared-page-heading h2 { margin:0; color:#182033; font-size:17px; font-weight:800; }
+.shared-page-heading p { margin:4px 0 0; color:#7a8190; font-size:11px; }
+.shared-page-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+.shared-action { min-height:36px; padding:0 11px; border:0; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.shared-action.primary { background:#c91f36; color:#fff; }
+.shared-action.secondary { background:#eef2f7; color:#263448; }
+.shared-action.ghost { background:#e8f3f1; color:#0f766e; }
+.page-wrap { padding-top: 0 !important; }
+.printer-page-content { max-width:680px; margin:0 auto; padding:0 16px 24px; }
+.printer-page-content .card { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:16px; margin:12px 0; }
+.bottom-nav { bottom:0 !important; }
+@media (max-width:600px) {
+ .shared-page-toolbar { margin:96px 10px 12px; padding:11px; align-items:flex-start; flex-direction:column; }
+ .shared-page-actions { width:100%; justify-content:flex-start; }
+ .shared-action { flex:1; }
+ .page-wrap { padding-left:10px; padding-right:10px; }
+}
