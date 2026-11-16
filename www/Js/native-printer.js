@@ -1,13 +1,8 @@
-/* JR POS - native Bluetooth printer bridge (plain script, no build step).
-   Works inside the Android APK (also when the pages are loaded from GitHub Pages).
-   In a normal browser it does nothing, so window.JRThermalPrinter stays undefined. */
 (function () {
   "use strict";
   var cap = window.Capacitor;
   if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return;
-
   var P = cap.registerPlugin("MP58TPrinter");
-
   function toBase64(bytes) {
     var u8 = bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes);
     var s = "";
@@ -16,13 +11,11 @@
     }
     return btoa(s);
   }
-
   async function permission() {
     var r = await P.requestBluetoothPermission();
     if (r && r.granted === false) throw new Error("Bluetooth / Nearby Devices permission দেওয়া হয়নি।");
     return r || { granted: true };
   }
-
   window.JRThermalPrinter = {
     async list() {
       await permission();
