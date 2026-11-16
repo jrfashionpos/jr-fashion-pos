@@ -15,6 +15,7 @@ import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
 
 import java.io.OutputStream;
+import java.lang.reflect.Method;
 import java.util.UUID;
 
 public class MP58TConnectionService extends Service {
@@ -67,6 +68,14 @@ public class MP58TConnectionService extends Service {
         }
     }
 
+    private static BluetoothSocket openSocket(BluetoothDevice device, int mode) throws Exception {
+        if (mode == 0) return device.createRfcommSocketToServiceRecord(SPP_UUID);
+        if (mode == 1) return device.createInsecureRfcommSocketToServiceRecord(SPP_UUID);
+        // Fallback used by many cheap Chinese thermal/label printers: raw RFCOMM channel 1.
+        Method m = device.getClass().getMethod("createRfcommSocket", int.class);
+        return (BluetoothSocket) m.invoke(device, 1);
+    }
+
     public static synchronized boolean connect(Context context, String address) throws Exception {
         if (address == null || address.trim().isEmpty()) {
             throw new IllegalArgumentException("Bluetooth MAC address required");
@@ -84,27 +93,35 @@ public class MP58TConnectionService extends Service {
         }
 
         BluetoothDevice device = adapter.getRemoteDevice(target);
+        if (device.getBondState() != BluetoothDevice.BOND_BONDED) {
+            throw new IllegalStateException("প্রিন্টার Pair করা নেই। Android Bluetooth Settings থেকে আগে Pair করুন।");
+        }
         try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
 
-        Exception lastError = null;
-        try {
-            socket = device.createRfcommSocketToServiceRecord(SPP_UUID);
-            socket.connect();
-        } catch (Exception secureError) {
-            lastError = secureError;
-            closeConnection();
-            try {
-                socket = device.createInsecureRfcommSocketToServiceRecord(SPP_UUID);
-                socket.connect();
-            } catch (Exception insecureError) {
-                lastError = insecureError;
-                closeConnection();
+        StringBuilder errors = new StringBuilder();
+        String[] names = { "secure", "insecure", "channel1" };
+        BluetoothSocket connectedSocket = null;
+        for (int attempt = 0; attempt < 2 && connectedSocket == null; attempt++) {
+            for (int mode = 0; mode < names.length && connectedSocket == null; mode++) {
+                BluetoothSocket candidate = null;
+                try {
+                    candidate = openSocket(device, mode);
+                    candidate.connect();
+                    connectedSocket = candidate;
+                } catch (Exception e) {
+                    try { if (candidate != null) candidate.close(); } catch (Exception ignored) {}
+                    if (attempt == 1) {
+                        errors.append(names[mode]).append(": ").append(e.getMessage()).append("; ");
+                    }
+                    try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+                }
             }
         }
 
-        if (socket == null || !socket.isConnected()) {
-            throw new Exception("MP58T RFCOMM/SPP socket connection failed", lastError);
+        if (connectedSocket == null) {
+            throw new Exception("প্রিন্টার চালু আছে কি না এবং অন্য কোনো ফোন/অ্যাপ connect করে রেখেছে কি না দেখুন। [" + errors + "]");
         }
+        socket = connectedSocket;
         output = socket.getOutputStream();
         connectedAddress = target;
         return true;
@@ -132,8 +149,16 @@ public class MP58TConnectionService extends Service {
             if (socket == null || !socket.isConnected() || output == null) {
                 throw new IllegalStateException("Bluetooth socket disconnected before write");
             }
-            output.write(bytes, 0, bytes.length);
-            output.flush();
+            int offset = 0;
+            while (offset < bytes.length) {
+                int n = Math.min(512, bytes.length - offset);
+                output.write(bytes, offset, n);
+                output.flush();
+                offset += n;
+                if (offset < bytes.length) {
+                    try { Thread.sleep(20); } catch (InterruptedException ignored) {}
+                }
+            }
             if (socket == null || !socket.isConnected()) {
                 throw new IllegalStateException("Bluetooth socket dropped during print write");
             }

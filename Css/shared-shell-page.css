@@ -26,3 +26,18 @@ body { padding-top: 0 !important; padding-bottom: 94px !important; }
  .shared-action { flex:1; }
  .page-wrap { padding-left:10px; padding-right:10px; }
 }
+
+/* Printer settings page controls */
+.printer-page-content h3 { margin:0 0 6px; font-size:17px; color:#182033; }
+.printer-page-content .status { margin:0 0 12px; font-weight:800; font-size:15px; }
+.printer-page-content .status.ok { color:#0f766e; }
+.printer-page-content .status.bad { color:#b42318; }
+.printer-page-content .muted { color:#7a8190; font-size:13px; line-height:1.6; margin:8px 0; }
+.printer-page-content .msg.err { color:#b42318; font-weight:700; }
+.printer-page-content .btn { min-height:44px; padding:0 14px; border:0; border-radius:12px; background:#1769d2; color:#fff; font-size:14px; font-weight:800; cursor:pointer; margin:0 6px 8px 0; font-family:inherit; }
+.printer-page-content .btn.secondary { background:#eef2f7; color:#263448; }
+.printer-page-content .btn:disabled { opacity:.45; cursor:not-allowed; }
+.printer-page-content .device { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; margin:6px 0; padding:10px 12px; border:1.5px solid #e5e7eb; border-radius:12px; background:#fff; text-align:left; font-family:inherit; cursor:pointer; }
+.printer-page-content .device strong { font-size:14px; color:#182033; }
+.printer-page-content .device span { font-size:12px; color:#7a8190; }
+.printer-page-content .device.sel { border-color:#1769d2; background:#eef4ff; }

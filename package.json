@@ -8,16 +8,13 @@
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
     "android:build": "node scripts/build-android.js",
-    "android:prepare": "node scripts/prepare-android.js",
-    "native:bundle": "node scripts/build-native-printer.js"
+    "android:prepare": "node scripts/prepare-android.js"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3",
-    "@devlas/capacitor-thermal-printer": "0.8.0"
+    "@capacitor/android": "^7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
-    "esbuild": "^0.25.0"
+    "@capacitor/cli": "^7.4.3"
   }
 }

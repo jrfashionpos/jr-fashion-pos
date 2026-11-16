@@ -231,7 +231,7 @@
   }
 
   function tsplLabelBytes(p, showPrice) {
-    const clean = (v, max=35) => String(v ?? "").replace(/[^\\x20-\\x7E]/g, "?").replace(/["\\\\]/g, "").trim().slice(0,max);
+    const clean = (v, max=35) => String(v ?? "").replace(/[^\x20-\x7E]/g, "?").replace(/["\\]/g, "").trim().slice(0,max);
     const shop = clean(localStorage.getItem("jrShopName") || "JR FASHION", 30);
     const product = clean(p.name || "Product", 30);
     const rawBarcode = String(p.barcode || p.productCode || "").trim();
@@ -240,7 +240,7 @@
     if (!barcode) throw new Error("Barcode পাওয়া যায়নি।");
     const price = clean("Price: " + (Number(p.sellingPrice)||0), 18);
     const center = (v, cw=12) => Math.max(4, Math.floor((304-v.length*cw)/2));
-    const numeric = /^\\d+$/.test(barcode);
+    const numeric = /^\d+$/.test(barcode);
     const modules = numeric ? 11 + Math.ceil(barcode.length/2)*11 + 24 : 11 + barcode.length*11 + 24;
     const moduleDots = Math.max(1, Math.min(3, Math.floor(288/modules)));
     const barcodeWidth = Math.min(288, modules*moduleDots);
@@ -254,7 +254,7 @@
     ];
     if (showPrice) lines.push(`TEXT ${center(price)},145,"0",0,1,1,"${price}"`);
     lines.push("PRINT 1,1");
-    return new TextEncoder().encode(lines.join("\\r\\n")+"\\r\\n");
+    return new TextEncoder().encode(lines.join("\r\n")+"\r\n");
   }
 
   async function printLabels() {
@@ -264,6 +264,15 @@
     if (!Number.isFinite(copies) || copies < 1) copies = 1;
     if (copies > 200) copies = 200;
     const selected = (() => { try { return JSON.parse(localStorage.getItem("jr_selected_printer_v1") || "null"); } catch (_) { return null; } })();
+    const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    if (isNativeApp && !window.JRThermalPrinter) {
+      alert("Bluetooth printer bridge লোড হয়নি। অ্যাপ বন্ধ করে আবার খুলুন, তারপরও না হলে নতুন APK ইনস্টল করুন।");
+      return;
+    }
+    if (isNativeApp && !selected?.address) {
+      alert("আগে Printer Settings থেকে প্রিন্টার বেছে Connect করুন।");
+      return;
+    }
     if (window.JRThermalPrinter && selected?.address) {
       try {
         const bytes = tsplLabelBytes(p, $("lShowPrice").checked);

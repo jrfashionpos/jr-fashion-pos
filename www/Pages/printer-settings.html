@@ -58,7 +58,7 @@
 </section>
 
 <main class="printer-page-content">
-<div class="card"><h3>Printer Connection</h3><p id="status" class="status bad">Disconnected</p><button class="btn" id="search">Search Paired Printers</button><button class="btn secondary" id="connect" disabled>Connect</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button><div id="devices"><p class="muted">প্রথমে Android Bluetooth Settings থেকে প্রিন্টার Pair করুন।</p></div></div>
+<div class="card"><h3>Printer Connection</h3><p id="status" class="status bad">Disconnected</p><button class="btn" id="search">Search Paired Printers</button><button class="btn secondary" id="connect" disabled>Connect</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button><div id="devices"><p class="muted">প্রথমে Android Bluetooth Settings থেকে প্রিন্টার Pair করুন।</p></div><p id="msg" class="muted msg"></p></div>
 <div class="card"><h3>Test Print</h3><p class="muted">38×25 mm Barcode Label printer test command পাঠাবে।</p><button class="btn" id="test" disabled>Print Test Label</button></div>
 <div class="card"><button class="btn secondary" onclick="location.href='products.html'">Back to Products</button></div></main>
 <nav class="bottom-nav">
@@ -256,4 +256,6 @@
     </a>
 
 </nav>
+<script src="../Js/native-printer.js"></script>
+<script src="../Js/printer-settings.js"></script>
 </body></html>

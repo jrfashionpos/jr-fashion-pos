@@ -2,5 +2,11 @@
   "appId": "com.jrfashion.posv2",
   "appName": "JR Fashion POS",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "server": {
+    "url": "https://jrpos662.github.io/jr-fashion-pos/",
+    "cleartext": false,
+    "allowNavigation": [
+      "jrpos662.github.io"
+    ]
+  }
 }
