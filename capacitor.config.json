@@ -3,10 +3,8 @@
   "appName": "JR Fashion POS",
   "webDir": "www",
   "server": {
-    "url": "https://jrpos662.github.io/jr-fashion-pos/",
+    "url": "https://jr-fashion-pos.jrpos662.workers.dev/",
     "cleartext": false,
-    "allowNavigation": [
-      "jrpos662.github.io"
-    ]
+    "allowNavigation": ["jr-fashion-pos.jrpos662.workers.dev"]
   }
 }
