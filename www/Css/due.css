@@ -1624,7 +1624,7 @@ button {
 ===================================================== */
 .app-header {
     position: fixed !important;
-    top: 40px !important;
+    top: var(--jr-sb) !important;
     left: 0;
     right: 0;
     width: 100%;
@@ -1638,7 +1638,7 @@ button {
 }
 
 body {
-    padding-top: 108px;
+    padding-top: calc(var(--jr-sb) + 68px);
 }
 
 .app-header {

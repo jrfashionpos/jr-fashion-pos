@@ -73,7 +73,7 @@ body {
 
     position: fixed;
 
-    top: 40px;
+    top: var(--jr-sb);
     left: 0;
     right: 0;
 
@@ -290,7 +290,7 @@ body {
 
     padding:
         98px 12px 25px;
-    margin-top: 70px;
+    margin-top: calc(var(--jr-sb) + 30px);
 }
 
 

@@ -34,7 +34,7 @@ body {
     background: #f5f6f8;
     color: #202124;
 
-    padding-top: 94px;
+    padding-top: calc(var(--jr-sb) + 64px);
     padding-bottom: 82px;
 
     overflow-x: hidden;
@@ -48,7 +48,7 @@ body {
 .app-header {
     position: fixed;
 
-    top: 30px;
+    top: var(--jr-sb);
     left: 0;
     right: 0;
 
@@ -1534,7 +1534,7 @@ body {
 @media (max-width: 380px) {
 
     body {
-        padding-top: 92px;
+        padding-top: calc(var(--jr-sb) + 62px);
     }
 
     .app-header {

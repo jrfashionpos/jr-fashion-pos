@@ -59,7 +59,7 @@ body {
 
     position: sticky;
 
-    top: 40px;
+    top: var(--jr-sb);
 
     z-index: 100;
 }
@@ -773,7 +773,7 @@ button {
 ===================================================== */
 .page-header {
     position: fixed !important;
-    top: 40px !important;
+    top: var(--jr-sb) !important;
     left: 0;
     right: 0;
     width: 100%;
@@ -781,5 +781,5 @@ button {
     box-sizing: border-box;
 }
 body {
-    padding-top: 110px;
+    padding-top: calc(var(--jr-sb) + 70px);
 }

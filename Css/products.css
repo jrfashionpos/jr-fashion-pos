@@ -3,7 +3,7 @@ body{margin:0;background:#f5f6f8;color:#182230;font-family:Arial,"Noto Sans Beng
 [hidden]{display:none !important}
 
 /* ---------- header ---------- */
-.app-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:#fff;border-bottom:1px solid #e5eaf0;box-shadow:0 3px 12px #172b4d08}
+.app-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(14px + var(--jr-sb)) 16px 14px;background:#fff;border-bottom:1px solid #e5eaf0;box-shadow:0 3px 12px #172b4d08}
 .back-btn{width:40px;height:40px;border:0;border-radius:12px;background:#eef3fa;color:#183b66;display:grid;place-items:center;flex-shrink:0;cursor:pointer}
 .header-title{min-width:0;flex:1}
 .header-title h1{font-size:18px;margin:0 0 4px}

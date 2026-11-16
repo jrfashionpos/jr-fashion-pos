@@ -55,7 +55,7 @@ body {
 
 .shop-settings-header {
     position: sticky;
-    top: 30px;
+    top: var(--jr-sb);
     z-index: 100;
 
     width: 100%;
@@ -654,7 +654,7 @@ button {
 ===================================================== */
 .shop-settings-header {
     position: fixed !important;
-    top: 30px !important;
+    top: var(--jr-sb) !important;
     left: 0;
     right: 0;
     width: 100%;
@@ -662,5 +662,5 @@ button {
     box-sizing: border-box;
 }
 body {
-    padding-top: 94px;
+    padding-top: calc(var(--jr-sb) + 64px);
 }

@@ -73,7 +73,7 @@ a {
 .app-header {
     position: fixed;
 
-    top: 50px;
+    top: var(--jr-sb);
     left: 0;
     right: 0;
 
@@ -213,7 +213,7 @@ a {
 .search-container {
     position: fixed;
 
-    top: 120px;
+    top: calc(var(--jr-sb) + 70px);
     left: 0;
     right: 0;
 
@@ -348,7 +348,7 @@ a {
     */
 
     padding:
-        122px
+        calc(var(--jr-sb) + 72px)
         12px
         30px;
 
@@ -364,7 +364,7 @@ a {
 ===================================================== */
 
 body.search-open .expense-content {
-    padding-top: 178px;
+    padding-top: calc(var(--jr-sb) + 128px);
 }
 
 
@@ -1695,22 +1695,18 @@ body.search-open .expense-content {
 
 @media (max-width: 360px) {
 
-    .app-header {
-        top: 45px;
-    }
-
     .search-container {
-        top: 105px;
+        top: calc(var(--jr-sb) + 65px);
     }
 
     .expense-content {
         padding-left: 10px;
         padding-right: 10px;
-        padding-top: 122px;
+        padding-top: calc(var(--jr-sb) + 72px);
     }
 
     body.search-open .expense-content {
-        padding-top: 178px;
+        padding-top: calc(var(--jr-sb) + 128px);
     }
 
     .header-title h1 {
@@ -2015,7 +2011,7 @@ button {
 ===================================================== */
 .app-header {
     position: fixed !important;
-    top: 50px !important;
+    top: var(--jr-sb) !important;
     left: 0;
     right: 0;
     width: 100%;
