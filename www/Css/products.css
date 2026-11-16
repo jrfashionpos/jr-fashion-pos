@@ -56,8 +56,8 @@ body{margin:0;background:#f5f6f8;color:#182230;font-family:Arial,"Noto Sans Beng
 .act:active{background:#e9f0fa}
 
 /* ---------- modal ---------- */
-.modal{position:fixed;inset:0;z-index:50;background:#0f1a2b88;display:flex;align-items:flex-end;justify-content:center;padding:0}
-.modal-card{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #0f1a2b33}
+.modal{position:fixed;inset:0;z-index:5000;background:#0f1a2b88;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal-card{width:100%;max-width:560px;max-height:92vh;max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #0f1a2b33}
 @media(min-width:640px){.modal{align-items:center;padding:20px}.modal-card{border-radius:22px}}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .modal-head h2{margin:0;font-size:17px}
@@ -100,7 +100,7 @@ body{margin:0;background:#f5f6f8;color:#182230;font-family:Arial,"Noto Sans Beng
 .label .l-code{font-family:monospace;font-size:7.5pt;letter-spacing:.6px}
 .label .l-price{font-size:8.5pt;font-weight:800}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#182230;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;z-index:90;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#182230;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;z-index:6000;max-width:90vw;text-align:center}
 
 /* ---------- print: only the label sheet ---------- */
 .label-sheet{display:none}
