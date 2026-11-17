@@ -63,7 +63,12 @@
       await permission();
       var p = need();
       var st = await p.isConnected({ address: String(address) });
-      if (!st || !st.connected) await p.connect({ address: String(address) });
+      if (!st || !st.connected) {
+        await p.connect({ address: String(address) });
+        // Fresh Bluetooth socket: many label printers drop data written
+        // immediately after connect. Give the printer a moment to settle.
+        await new Promise(function (res) { setTimeout(res, 900); });
+      }
       var r = await p.print({ address: String(address), data: toBase64(bytes) });
       if (!r || !r.success || Number(r.bytesWritten) !== bytes.length || r.flushCompleted !== true) {
         throw new Error("প্রিন্টারে সম্পূর্ণ ডেটা পাঠানো নিশ্চিত হয়নি।");
