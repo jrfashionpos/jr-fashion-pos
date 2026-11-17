@@ -8,6 +8,9 @@
    - 30px minimum so the header never hides under the bar
 ===================================================== */
 :root {
+    /* Status-bar strip colour on EVERY page: red, so the system's white
+       icons (time, wifi, network, battery) are always visible. */
+    --jr-sb-bg: #b5313f;
     --jr-sb: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 30px);
 }
 
@@ -20,7 +23,7 @@ body::before {
     left: 0;
     right: 0;
     height: var(--jr-sb);
-    background: #ffffff;
+    background: var(--jr-sb-bg, #ffffff);
     z-index: 5500;
     pointer-events: none;
 }
