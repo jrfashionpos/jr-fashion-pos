@@ -295,6 +295,7 @@
     pill.textContent = (offlineMode || !navigator.onLine)
       ? "অফলাইন — Supabase-এ পাঠানো বাকি: " + pending.size
       : (pending.size ? "Supabase-এ পাঠানো হচ্ছে: " + pending.size : "Supabase সংযোগে সমস্যা");
+    if (lastError) pill.textContent += " [" + String(lastError).slice(0, 90) + "]";
   }
 
   /* ---------- startup (page load-এ, সবার আগে) ---------- */
