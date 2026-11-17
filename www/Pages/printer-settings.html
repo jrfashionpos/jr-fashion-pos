@@ -60,6 +60,7 @@
 
 <main class="printer-page-content">
 <div class="card"><h3>Printer Connection</h3><p id="status" class="status bad">Disconnected</p><button class="btn" id="search">Search Paired Printers</button><button class="btn secondary" id="connect" disabled>Connect</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button><div id="devices"><p class="muted">প্রথমে Android Bluetooth Settings থেকে প্রিন্টার Pair করুন।</p></div><p id="msg" class="muted msg"></p></div>
+<div class="card"><h3>Print Language</h3><p class="muted">প্রিন্টার কোন কমান্ড বোঝে তা না জানলে একে একে বদলে Test Label দিন। যেটায় কাগজ বের হয় সেটাই থাকবে।</p><select id="printLang" class="btn secondary" style="width:100%"><option value="tspl">TSPL (লেবেল প্রিন্টার)</option><option value="escpos">ESC/POS (রসিদ প্রিন্টার)</option><option value="cpcl">CPCL</option></select><button class="btn secondary" id="calibrate" type="button" style="margin-top:8px">Label Calibrate (TSPL)</button></div>
 <div class="card"><h3>Test Print</h3><p class="muted">38×25 mm Barcode Label printer test command পাঠাবে।</p><button class="btn" id="test" disabled>Print Test Label</button></div>
 <div class="card"><button class="btn secondary" onclick="location.href='products.html'">Back to Products</button></div></main>
 <nav class="bottom-nav">
@@ -259,5 +260,6 @@
 </nav>
 <script src="../Js/shop-header.js"></script>
 <script src="../Js/native-printer.js?v=3"></script>
-<script src="../Js/printer-settings.js?v=3"></script>
+<script src="../Js/label-bytes.js?v=2"></script>
+<script src="../Js/printer-settings.js?v=4"></script>
 </body></html>
