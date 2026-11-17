@@ -69,6 +69,9 @@ body {
    DASHBOARD HEADER
 ===================================================== */
 
+/* Status bar strip colour (used by safe-area.css) */
+:root { --jr-sb-bg: #b5313f; }
+
 .dashboard-header {
 
     position: fixed;
@@ -91,10 +94,9 @@ body {
 
     padding: 12px 16px;
 
-    background: #ffffff;
+    background: #b5313f;
 
-    border-bottom:
-        1px solid #e8eaf0;
+    border-bottom: 0;
 
     gap: 12px;
 }
@@ -163,7 +165,7 @@ body {
 
     font-weight: 800;
 
-    color: #182033;
+    color: #ffffff;
 
     line-height: 1.15;
 
@@ -183,7 +185,7 @@ body {
 
     font-weight: 500;
 
-    color: #7b8495;
+    color: rgba(255, 255, 255, 0.88);
 
     line-height: 1.2;
 
@@ -226,18 +228,11 @@ body {
 
     border-radius: 14px;
 
-    background:
-        linear-gradient(
-            135deg,
-            #6735d8,
-            #8a43e8
-        );
+    background: rgba(255, 255, 255, 0.2);
 
     color: #ffffff;
 
-    box-shadow:
-        0 6px 16px
-        rgba(103, 53, 216, 0.28);
+    box-shadow: none;
 
     transition:
         transform 0.2s ease;
@@ -290,7 +285,7 @@ body {
 
     padding:
         98px 12px 25px;
-    margin-top: calc(var(--jr-sb) + 30px);
+    margin-top: var(--jr-sb);
 }
 
 
