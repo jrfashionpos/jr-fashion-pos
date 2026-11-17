@@ -257,9 +257,10 @@
         for (let i=0; i<copies; i++) {
           const result = await window.JRThermalPrinter.print(selected.address, bytes);
           if (!result?.success || Number(result.bytesWritten) !== bytes.length) throw new Error("প্রিন্টারে সম্পূর্ণ ডেটা পাঠানো যায়নি।");
+          if (i < copies - 1) await new Promise(r => setTimeout(r, 400));
         }
         closeModals();
-        toast(copies + "টি Barcode Label প্রিন্টের জন্য পাঠানো হয়েছে");
+        toast(copies + "টি Barcode Label পাঠানো হয়েছে [" + String(window.JRLabelBytes?.getLang?.() || "tspl").toUpperCase() + ", " + bytes.length + " bytes]");
         return;
       } catch (err) {
         alert("Bluetooth প্রিন্ট ব্যর্থ: " + (err?.message || err));
