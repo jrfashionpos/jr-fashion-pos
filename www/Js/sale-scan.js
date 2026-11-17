@@ -135,6 +135,17 @@
     if (overlay) overlay.remove();
   }
 
+  async function applyFocus(st, mode) {
+    try {
+      const track = st && st.getVideoTracks && st.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) return;
+      const caps = (track.getCapabilities && track.getCapabilities()) || {};
+      if (caps.focusMode && caps.focusMode.indexOf(mode) !== -1) {
+        await track.applyConstraints({ advanced: [{ focusMode: mode }] });
+      }
+    } catch (e) { /* focus control is optional */ }
+  }
+
   async function openCamera() {
     if (!("BarcodeDetector" in window)) {
       say("এই ফোনে ক্যামেরা স্ক্যান চালু করা যাচ্ছে না। বারকোড স্ক্যানার ব্যবহার করুন, অথবা বারকোডের নিচের কোড লিখে ✓ চাপুন।", "err");
@@ -159,7 +170,8 @@
     }
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      await applyFocus(stream, "continuous");
     } catch (e) {
       say("ক্যামেরা চালু করা যায়নি। ফোনের সেটিংসে অ্যাপকে ক্যামেরার অনুমতি দিন।", "err");
       return;
@@ -170,13 +182,17 @@
     overlay.innerHTML =
       '<video id="camVideo" playsinline muted></video>' +
       '<div class="cam-frame"></div>' +
-      '<p id="camMsg">বারকোডটি ফ্রেমের মধ্যে ধরুন</p>' +
+      '<p id="camMsg">বারকোডটি ক্যামেরার সামনে ধরুন। ফ্রেমের ঠিক ভেতরে না হলেও চলবে। ঝাপসা হলে একটু দূর থেকে ধরুন বা স্ক্রিনে ট্যাপ করুন।</p>' +
       '<button type="button" id="camDone">Done</button>';
     document.body.appendChild(overlay);
     const video = overlay.querySelector("#camVideo");
     video.srcObject = stream;
     try { await video.play(); } catch (e) { /* autoplay is allowed for muted video */ }
     overlay.querySelector("#camDone").addEventListener("click", stopCamera);
+    video.addEventListener("click", async () => {
+      await applyFocus(stream, "single-shot");
+      setTimeout(() => applyFocus(stream, "continuous"), 1200);
+    });
 
     let busy = false;
     camTimer = setInterval(async () => {
@@ -196,7 +212,7 @@
         }
       } catch (e) { /* a failed frame is fine, try the next one */ }
       busy = false;
-    }, 250);
+    }, 150);
   }
 
   /* ---------------------------------------------------------
@@ -215,8 +231,8 @@
       ".scan-msg.err{color:#b3261e;font-weight:700}" +
       "#camOverlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}" +
       "#camOverlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
-      ".cam-frame{position:relative;width:78vw;max-width:420px;height:34vw;max-height:190px;min-height:110px;border:3px solid #4ade80;border-radius:14px;box-shadow:0 0 0 100vmax #0007}" +
-      "#camMsg{position:relative;color:#fff;font-size:14px;margin:18px 20px 0;text-align:center;text-shadow:0 1px 4px #000}" +
+      ".cam-frame{position:relative;width:92vw;max-width:520px;height:48vw;max-height:260px;min-height:140px;border:2px dashed #4ade80;border-radius:14px;pointer-events:none}" +
+      "#camMsg{position:relative;color:#fff;font-size:14px;pointer-events:none;margin:18px 20px 0;text-align:center;text-shadow:0 1px 4px #000}" +
       "#camDone{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);border:0;border-radius:14px;background:#fff;color:#111;font-size:15px;font-weight:800;padding:14px 38px}";
     document.head.appendChild(css);
   }
