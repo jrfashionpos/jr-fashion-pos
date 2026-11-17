@@ -254,6 +254,8 @@
     if (window.JRThermalPrinter && selected?.address) {
       try {
         const bytes = tsplLabelBytes(p, $("lShowPrice").checked);
+        try { await window.JRThermalPrinter.disconnect(); } catch (_) {}
+        await window.JRThermalPrinter.connect(selected.address);
         for (let i=0; i<copies; i++) {
           const result = await window.JRThermalPrinter.print(selected.address, bytes);
           if (!result?.success || Number(result.bytesWritten) !== bytes.length) throw new Error("প্রিন্টারে সম্পূর্ণ ডেটা পাঠানো যায়নি।");
