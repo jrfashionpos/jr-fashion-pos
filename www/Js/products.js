@@ -231,30 +231,8 @@
   }
 
   function tsplLabelBytes(p, showPrice) {
-    const clean = (v, max=35) => String(v ?? "").replace(/[^\x20-\x7E]/g, "?").replace(/["\\]/g, "").trim().slice(0,max);
-    const shop = clean(localStorage.getItem("jrShopName") || "JR FASHION", 30);
-    const product = clean(p.name || "Product", 30);
-    const rawBarcode = String(p.barcode || p.productCode || "").trim();
-    if (rawBarcode.length > 24) throw new Error("MP58T 38×25 mm label-এর Barcode সর্বোচ্চ ২৪ অক্ষর হতে হবে।");
-    const barcode = clean(rawBarcode, 24);
-    if (!barcode) throw new Error("Barcode পাওয়া যায়নি।");
-    const price = clean("Price: " + (Number(p.sellingPrice)||0), 18);
-    const center = (v, cw=12) => Math.max(4, Math.floor((304-v.length*cw)/2));
-    const numeric = /^\d+$/.test(barcode);
-    const modules = numeric ? 11 + Math.ceil(barcode.length/2)*11 + 24 : 11 + barcode.length*11 + 24;
-    const moduleDots = Math.max(1, Math.min(3, Math.floor(288/modules)));
-    const barcodeWidth = Math.min(288, modules*moduleDots);
-    const barcodeX = Math.max(8, Math.floor((304-barcodeWidth)/2));
-    const lines = [
-      "SIZE 38 mm,25 mm","GAP 2 mm,0 mm","DIRECTION 1","REFERENCE 0,0","CLS",
-      `TEXT ${center(shop)},8,"0",0,1,1,"${shop}"`,
-      `TEXT ${center(product)},34,"0",0,1,1,"${product}"`,
-      `BARCODE ${barcodeX},62,"128",42,0,0,${moduleDots},${moduleDots},"${barcode}"`,
-      `TEXT ${center(barcode)},111,"0",0,1,1,"${barcode}"`
-    ];
-    if (showPrice) lines.push(`TEXT ${center(price)},145,"0",0,1,1,"${price}"`);
-    lines.push("PRINT 1,1");
-    return new TextEncoder().encode(lines.join("\r\n")+"\r\n");
+    if (!window.JRLabelBytes) throw new Error("label-bytes.js লোড হয়নি।");
+    return window.JRLabelBytes.build(p, { showPrice: showPrice });
   }
 
   async function printLabels() {

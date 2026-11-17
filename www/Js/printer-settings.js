@@ -180,27 +180,11 @@
     }
   }
 
-  function ascii(v, max) {
-    return String(v == null ? "" : v).replace(/[^\x20-\x7E]/g, "?").replace(/["\\]/g, "").trim().slice(0, max);
-  }
-
   function testLabelBytes() {
-    var shop = ascii(localStorage.getItem("jrShopName") || "JR FASHION", 30);
-    var title = "TEST PRINT";
-    var code = "1001";
-    var center = function (v) { return Math.max(4, Math.floor((304 - v.length * 12) / 2)); };
-    var modules = 11 + Math.ceil(code.length / 2) * 11 + 24;
-    var moduleDots = Math.max(1, Math.min(3, Math.floor(288 / modules)));
-    var barcodeX = Math.max(8, Math.floor((304 - Math.min(288, modules * moduleDots)) / 2));
-    var lines = [
-      "SIZE 38 mm,25 mm", "GAP 2 mm,0 mm", "DIRECTION 1", "REFERENCE 0,0", "CLS",
-      'TEXT ' + center(shop) + ',8,"0",0,1,1,"' + shop + '"',
-      'TEXT ' + center(title) + ',34,"0",0,1,1,"' + title + '"',
-      'BARCODE ' + barcodeX + ',62,"128",42,0,0,' + moduleDots + ',' + moduleDots + ',"' + code + '"',
-      'TEXT ' + center(code) + ',111,"0",0,1,1,"' + code + '"',
-      "PRINT 1,1"
-    ];
-    return new TextEncoder().encode(lines.join("\r\n") + "\r\n");
+    return window.JRLabelBytes.build(
+      { name: "TEST PRINT", barcode: "1001", sellingPrice: 100 },
+      { showPrice: false }
+    );
   }
 
   async function testPrint() {
@@ -236,6 +220,26 @@
   btnConnect.addEventListener("click", connect);
   btnDisconnect.addEventListener("click", disconnect);
   btnTest.addEventListener("click", testPrint);
+
+  var langSel = $("printLang");
+  if (langSel && window.JRLabelBytes) {
+    langSel.value = window.JRLabelBytes.getLang();
+    langSel.addEventListener("change", function () {
+      window.JRLabelBytes.setLang(langSel.value);
+      setMsg("প্রিন্ট ভাষা সেভ হয়েছে: " + langSel.value.toUpperCase() + "। এখন Print Test Label চাপুন।");
+    });
+  }
+  var btnCal = $("calibrate");
+  if (btnCal) btnCal.addEventListener("click", async function () {
+    if (!selected) { setMsg("আগে একটি প্রিন্টার বেছে নিন।", true); return; }
+    if (!guard()) return;
+    setBusy(true);
+    try {
+      await bridge().print(selected.address, window.JRLabelBytes.calibrate());
+      setMsg("Label calibrate কমান্ড পাঠানো হয়েছে। প্রিন্টার কয়েকটা লেবেল ফিড করতে পারে।");
+    } catch (e) { setMsg("Calibrate ব্যর্থ: " + errText(e), true); }
+    finally { setBusy(false); }
+  });
 
   if (selected) devices = [selected];
   renderDevices();
