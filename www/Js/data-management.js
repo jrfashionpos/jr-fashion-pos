@@ -4,7 +4,7 @@
 ===================================================== */
 "use strict";
 const SALES_KEY="jrSales", CUSTOMERS_KEY="jrCustomers", INVOICE_SETTINGS_KEY="jrInvoiceSettings";
-const BACKUP_EXCLUDE=new Set(["jr_pos_online_sync_meta","jr_pos_online_sync_pending","jr_pos_instance_id","jr_pos_cloud_versions","jr_pos_cloud_first_mode_done","jrPOSLoggedIn","supabase.auth.token","sb-access-token","sb-refresh-token"]);
+const BACKUP_EXCLUDE=new Set(["jr_pos_online_sync_meta","jr_pos_online_sync_pending","jr_pos_instance_id","jr_pos_cloud_versions","jr_pos_cloud_first_mode_done","jr_supabase_session","jrPOSLoggedIn","supabase.auth.token","sb-access-token","sb-refresh-token"]);
 function isBackupKey(key){if(!key||BACKUP_EXCLUDE.has(key))return false;const k=String(key).trim().toLowerCase();if(k.startsWith("mosque_")||k.startsWith("mosque-")||k.startsWith("mosquemanagement_"))return false;return !(k.includes("password")||k.includes("auth_token")||k.includes("access_token")||k.includes("refresh_token"));}
 function collectBackupData(){const data={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(isBackupKey(key))data[key]=localStorage.getItem(key);}return data;}
 document.addEventListener("DOMContentLoaded",()=>console.log("JR POS Data Management Ready"));

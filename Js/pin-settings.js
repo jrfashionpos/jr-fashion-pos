@@ -108,9 +108,7 @@ function updateUI() {
         getPinSettings();
 
     const hasPin =
-        isValidPin(
-            String(settings.pin || "")
-        );
+        JRPin.has(settings);
 
     const enabled =
         hasPin &&
@@ -331,7 +329,7 @@ function handleSavePin(event) {
 
         enabled: true,
 
-        pin: pin
+        ...JRPin.make(pin)
 
     };
 
@@ -462,8 +460,7 @@ function handleChangePin(event) {
 
 
     if (
-        currentPin !==
-        String(settings.pin || "")
+        !JRPin.verify(currentPin, settings)
     ) {
 
         if (changePinError) {
@@ -516,8 +513,10 @@ function handleChangePin(event) {
     }
 
 
-    settings.pin =
-        newPin;
+    Object.assign(
+        settings,
+        JRPin.make(newPin)
+    );
 
     settings.enabled =
         true;
@@ -581,7 +580,7 @@ function handlePinToggle(event) {
         getPinSettings();
 
 
-    if (!settings.pin) {
+    if (!JRPin.has(settings)) {
 
         const pinToggle =
             document.getElementById(
@@ -637,7 +636,7 @@ function handleRemovePin(event) {
         getPinSettings();
 
 
-    if (!settings.pin) {
+    if (!JRPin.has(settings)) {
 
         return;
 

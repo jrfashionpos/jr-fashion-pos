@@ -143,10 +143,9 @@ function hasSavedPin() {
         return false;
     }
 
-    const pin =
-        String(settings.pin || "");
-
-    return /^\d{4,6}$/.test(pin);
+    return window.JRPin
+        ? window.JRPin.has(settings)
+        : /^\d{4,6}$/.test(String(settings.pin || ""));
 }
 
 
@@ -533,14 +532,13 @@ function loginWithPin() {
        VERIFY PIN
     ========================== */
 
-    const savedPin =
-        String(settings.pin);
+    const pinOk =
+        window.JRPin
+            ? window.JRPin.verify(enteredPin, settings)
+            : enteredPin === String(settings.pin);
 
 
-    if (
-        enteredPin ===
-        savedPin
-    ) {
+    if (pinOk) {
 
         /* =====================
            LOGIN SUCCESS
@@ -773,6 +771,23 @@ document.addEventListener(
 
 
                 /* =====================
+                   SUPABASE ACCOUNT LOGIN
+                   (শুধু প্রথমবার / সেশন না থাকলে)
+                ====================== */
+
+                if (
+                    window.JROnlineSync &&
+                    window.JROnlineSync.auth &&
+                    window.JROnlineSync.auth.needsLogin()
+                ) {
+
+                    showCloudLogin();
+
+                    return;
+                }
+
+
+                /* =====================
                    CHECK PIN
                 ====================== */
 
@@ -837,6 +852,99 @@ document.addEventListener(
         );
     }
 );
+
+
+/* =====================================================
+   SUPABASE ACCOUNT LOGIN
+   প্রথমবার ইমেইল + পাসওয়ার্ড; সফল হলে পেজ রিলোড হয়,
+   Supabase থেকে ডাটা (PIN সহ) আসে, তারপর PIN স্ক্রিন।
+===================================================== */
+
+function showCloudLogin() {
+
+    const splash = document.getElementById("splashScreen");
+    const cloud = document.getElementById("cloudLoginScreen");
+    const form = document.getElementById("cloudLoginForm");
+    const toggle = document.getElementById("cloudPassToggle");
+    const pass = document.getElementById("cloudPassword");
+    const email = document.getElementById("cloudEmail");
+
+    if (splash) splash.style.display = "none";
+    if (cloud) cloud.style.display = "flex";
+
+    if (form && !form.__jrBound) {
+
+        form.__jrBound = true;
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            submitCloudLogin();
+        });
+    }
+
+    if (toggle && pass && !toggle.__jrBound) {
+
+        toggle.__jrBound = true;
+
+        toggle.addEventListener("click", function () {
+            const show = pass.type === "password";
+            pass.type = show ? "text" : "password";
+            toggle.textContent = show ? "লুকান" : "দেখান";
+        });
+    }
+
+    if (email) email.focus();
+}
+
+
+async function submitCloudLogin() {
+
+    const email = document.getElementById("cloudEmail");
+    const pass = document.getElementById("cloudPassword");
+    const error = document.getElementById("cloudLoginError");
+    const button = document.getElementById("cloudLoginButton");
+
+    if (error) error.textContent = "";
+
+    const emailValue = email ? email.value.trim() : "";
+    const passValue = pass ? pass.value : "";
+
+    if (!emailValue || !passValue) {
+
+        if (error) error.textContent = "ইমেইল ও পাসওয়ার্ড দিন।";
+
+        return;
+    }
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "লগইন হচ্ছে...";
+    }
+
+    try {
+
+        await window.JROnlineSync.auth.signIn(emailValue, passValue);
+
+        if (button) button.textContent = "ডাটা লোড হচ্ছে...";
+
+        /* রিলোডে online-sync সেশন নিয়ে Supabase থেকে ডাটা আনবে */
+        window.location.reload();
+
+    } catch (err) {
+
+        if (error) {
+            error.textContent =
+                (err && err.message) || "লগইন ব্যর্থ হয়েছে।";
+        }
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "লগইন";
+        }
+    }
+}
+
+window.submitCloudLogin = submitCloudLogin;
 
 
 /* =====================================================

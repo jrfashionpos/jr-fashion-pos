@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - "android-native/**"
+      - "www/**"
+      - "index.html"
+      - "Pages/**"
+      - "Js/**"
+      - "Css/**"
+      - "Assets/**"
       - "capacitor.config.json"
       - "package.json"
       - "scripts/**"

@@ -1139,3 +1139,91 @@ button {
         min-width: 0;
     }
 }
+
+
+/* =====================================================
+   SUPABASE ACCOUNT LOGIN (index.html)
+===================================================== */
+
+.cloud-input {
+
+    width: 100%;
+
+    height: 52px;
+
+    margin-top: 12px;
+
+    padding: 0 16px;
+
+    border: 1.5px solid #e2e4e9;
+
+    border-radius: 15px;
+
+    background: #f8f9fb;
+
+    color: #222;
+
+    font-size: 16px;
+
+    outline: none;
+
+    box-sizing: border-box;
+
+    transition: border-color 0.15s ease;
+}
+
+.cloud-input:focus {
+
+    border-color: #222;
+
+    background: #ffffff;
+}
+
+.cloud-pass-wrap {
+
+    position: relative;
+}
+
+.cloud-pass-wrap .cloud-input {
+
+    padding-right: 74px;
+}
+
+.cloud-pass-toggle {
+
+    position: absolute;
+
+    top: 12px;
+
+    right: 8px;
+
+    height: 52px;
+
+    padding: 0 10px;
+
+    border: none;
+
+    background: transparent;
+
+    color: #666;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+#cloudLoginForm .pin-error {
+
+    min-height: 20px;
+
+    margin-top: 10px;
+}
+
+.login-button:disabled {
+
+    opacity: 0.6;
+
+    cursor: default;
+}

@@ -7,8 +7,9 @@
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
-    "android:build": "node scripts/build-android.js",
-    "android:prepare": "node scripts/prepare-android.js"
+    "android:build": "node scripts/sync-www.js && node scripts/build-android.js",
+    "android:prepare": "node scripts/prepare-android.js",
+    "sync:www": "node scripts/sync-www.js"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3",

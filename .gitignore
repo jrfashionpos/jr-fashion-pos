@@ -1,2 +1,10 @@
 node_modules/
 android/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+*.keystore
+*.jks
+local.properties

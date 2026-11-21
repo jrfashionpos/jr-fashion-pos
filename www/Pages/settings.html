@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 
 <head>
-<script src="../Js/supabase-config.js"></script>
-<script src="../Js/online-sync.js"></script>
+<script src="../Js/supabase-config.js?v=20261121"></script>
+<script src="../Js/online-sync.js?v=20261121"></script>
 
 
     <meta charset="UTF-8">
@@ -34,7 +34,7 @@
         href="../Css/settings.css">
             <link
         rel="stylesheet"
-        href="../Css/style.css">
+        href="../Css/style.css?v=20261121">
 
 <link rel="stylesheet" href="../Css/safe-area.css?v=4">
 </head>
@@ -422,6 +422,41 @@
 
                 </div>
 
+                <div class="settings-card">
+
+                    <a
+                        href="#"
+                        id="cloudLogoutItem"
+                        class="settings-item">
+
+                        <div class="item-icon">
+
+                            <span class="material-icons">
+                                logout
+                            </span>
+
+                        </div>
+
+                        <div class="item-info">
+
+                            <span class="item-title">
+                                Supabase Account
+                            </span>
+
+                            <span class="item-description" id="cloudAccountText">
+                                Sign out of this device
+                            </span>
+
+                        </div>
+
+                        <span class="material-icons arrow">
+                            chevron_right
+                        </span>
+
+                    </a>
+
+                </div>
+
             </section>
 
 
@@ -433,6 +468,24 @@
 
 
 <script src="../Js/settings.js"></script>
+<script>
+(function () {
+    var item = document.getElementById("cloudLogoutItem");
+    var text = document.getElementById("cloudAccountText");
+    var sync = window.JROnlineSync;
+    if (!item || !sync || !sync.auth) return;
+    var mail = sync.auth.email();
+    if (text && mail) text.textContent = mail + " • Tap to sign out";
+    item.addEventListener("click", async function (e) {
+        e.preventDefault();
+        if (!confirm("এই ডিভাইস থেকে Supabase অ্যাকাউন্ট লগআউট করবেন?\n\nআবার ব্যবহার করতে ইমেইল ও পাসওয়ার্ড লাগবে। ডিভাইসের ডাটা মুছবে না।")) return;
+        if (sync.status && sync.status().pending > 0 &&
+            !confirm("কিছু পরিবর্তন এখনো Supabase-এ যায়নি। তবুও লগআউট করবেন?")) return;
+        await sync.auth.signOut();
+        window.location.href = "../index.html";
+    });
+})();
+</script>
 
 
 </body>
