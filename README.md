@@ -1,26 +1,34 @@
-# JR Fashion POS
+# JR FASHION POS
+Single-shop POS, inventory and accounting. UI in English, currency BDT (৳). Each shop uses its own Supabase project.
 
-দোকানের POS অ্যাপ (HTML/CSS/JS + Capacitor Android)। বিক্রি, রিটার্ন, বাকি, ক্রয়, খরচ, রিপোর্ট, ইনভয়েস, MP58T ব্লুটুথ প্রিন্টার ও Supabase ক্লাউড sync।
+**Start here:** `docs/PROJECT_MAP.md` (what lives where) -> `ROADMAP.md` (what is done / next) -> `docs/ARCHITECTURE.md`.
 
-## ফোল্ডার
-- `index.html`, `Pages/`, `Css/`, `Js/`, `Assets/` — মূল সোর্স (এখানে এডিট করুন)
-- `www/` — APK-তে যে কপি ঢোকে (`npm run sync:www` দিয়ে মূল সোর্স থেকে তৈরি হয়)
-- `android-native/` — প্রিন্টার ও ফাইল-সেভ Java কোড
-- `docs/` — সব README ও নির্দেশনা
-- `SUPABASE_JR_POS_ONLINE_SYNC.sql` — ক্লাউড টেবিল
-
-## APK বানানো
 ```
-npm run android:build     # নিজেই আগে sync:www চালায়
+jr-fashion-pos/
+├─ README.md  ROADMAP.md  CHANGELOG.md  package.json  wrangler.toml
+├─ docs/        MASTER_PLAN, PROJECT_MAP, ARCHITECTURE, DECISIONS, BACKUP_FORMAT,
+│               LEGACY_MIGRATION_MAP, SETUP_NEW_SHOP, DEPLOY_GITHUB_CLOUDFLARE
+├─ supabase/    setup/JR_POS_SETUP.sql (run once per shop)  +  updates/002..008 (later features)
+├─ public/      <- deployed by Cloudflare Pages (output directory)
+│  ├─ index.html, _headers, manifest.webmanifest
+│  ├─ pages/    one HTML page per menu item (+ setup, login)
+│  ├─ js/core/  boot, config, supabase client, auth, router, ui, format, barcode, print, sync
+│  ├─ js/modules/  one JS file per feature
+│  ├─ js/vendor/   pinned third-party libraries
+│  ├─ css/      tokens, base, layout, components, print styles
+│  └─ assets/   logo/fonts only (no product or category images)
+├─ android/     Capacitor wrapper (Phase 10)
+├─ tests/       TEST_CHECKLIST.md
+├─ tools/       helper scripts
+└─ legacy-reference/   old ZIP/backups (git-ignored)
 ```
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`
-Termux-এ: `docs/BUILD_APK_TERMUX.txt`
+Deploy: `docs/DEPLOY_GITHUB_CLOUDFLARE.md`. New shop: `docs/SETUP_NEW_SHOP.md`.
 
-## GitHub-এ আপলোড
-ZIP খুলে `jr-fashion-pos-main` ফোল্ডারের **ভেতরের সব ফাইল** (লুকানো `.github` ও `.gitignore` সহ) রিপোজিটরির মূলে আপলোড করুন, যাতে `package.json` মূলে থাকে।
-Cloudflare সংযুক্ত থাকলে আপলোডের পর নিজে ডেপ্লয় হয় এবং APK-র অ্যাপ নিজে আপডেট হয় (APK `capacitor.config.json`-এর `server.url` থেকে লোড করে)।
-শুধু APK নতুন করে বানাতে হলে: Actions → "Build Android APK" → Run workflow → শেষে `JR-POS-debug-apk` ডাউনলোড করে WhatsApp-এ পাঠান।
+Online shop: the website address shows the customer shop; the Android app and `/admin` open the POS. Customers read only through the `shop_*` database functions.
 
-## নিরাপত্তা
-- PIN এখন salt+hash করে সেভ হয় (`Js/pin-hash.js`)। পুরনো PIN প্রথমবার চালুতে স্বয়ংক্রিয় রূপান্তর হয়।
-- Supabase লগইন + ডাটাবেস লক (প্রথমবার ইমেইল/পাসওয়ার্ড, এরপর PIN): `docs/SUPABASE_LOGIN_SETUP_BN.md`
+Rules that never change: product photos exist only for the online shop (menu "Online Products", Supabase bucket `product-photos`), never in the repository, and there are no category images; Product Code automatic and immutable; cost code secret and owner-only; legacy codes/barcodes never regenerated; backups never contain passwords, tokens or PINs.
+
+
+## Task 24 — Dashboard & Reports
+
+Dashboard and Reports are now implemented with live Supabase data (local tests pass). For an existing project, confirm the Task 23 Expense update (`supabase/updates/009_expenses_management.sql`) has been applied, then run the updated `supabase/updates/007_reports_views.sql` to install the report views. Reports work from the underlying tables/views and provide date filters and PDF print/export. Live database verification remains part of the final launch checklist.

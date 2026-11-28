@@ -1,0 +1,8 @@
+{
+  "name": "JR FASHION POS",
+  "short_name": "JR POS",
+  "start_url": "/admin/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111827"
+}

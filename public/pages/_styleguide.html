@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Style guide - JR FASHION POS</title>
+<!--
+FILE: public/pages/_styleguide.html
+PURPOSE: Visual reference of the design system (open in a browser to see every component).
+         Contains NO business data. Not linked from the menu.
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+    <span class="topbar-title">JR FASHION POS</span>
+  </header>
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">JR FASHION POS</div>
+    <nav class="nav">
+      <a href="#" aria-current="page">Dashboard</a><a href="#">POS / New Sale</a><a href="#">Sales</a>
+      <a href="#">Products</a><a href="#">Categories</a><a href="#">Stock Management</a>
+      <a href="#">Purchases</a><a href="#">Customers</a><a href="#">Suppliers</a>
+      <a href="#">Due Management</a><a href="#">Returns</a><a href="#">Expenses</a>
+      <a href="#">Reports</a><a href="#">Backup &amp; Restore</a><a href="#">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div><span class="status-dot"></span>Online</div>
+      <div>Last sync: —</div><div>Last backup: —</div>
+    </div>
+  </aside>
+
+  <main class="main"><div class="page">
+    <div class="page-header"><h1>Style guide</h1>
+      <div class="btn-row"><button class="btn btn-primary">Primary</button><button class="btn">Default</button>
+      <button class="btn btn-danger">Delete</button><button class="btn btn-ghost">Ghost</button></div></div>
+
+    <div class="grid cols-4" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Today's Sales</div><div class="stat-value">—</div></div>
+      <div class="stat"><div class="stat-label">Total Products</div><div class="stat-value">—</div></div>
+      <div class="stat"><div class="stat-label">Customer Due</div><div class="stat-value">—</div></div>
+      <div class="stat"><div class="stat-label">Supplier Due</div><div class="stat-value">—</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>Form</h3>
+      <div class="form-row cols-2">
+        <div class="field"><label class="label" for="a">Product Name</label><input class="input" id="a"><span class="help">Required</span></div>
+        <div class="field"><label class="label" for="b">Selling Price (৳)</label><input class="input" id="b" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label class="label" for="c">Status</label><select class="select" id="c"><option>Active</option><option>Inactive</option></select></div>
+    </div>
+
+    <div class="toolbar"><input class="input" placeholder="Search name, code or barcode"><select class="select"><option>All</option></select></div>
+    <div class="only-desktop"><div class="table-wrap"><table class="table">
+      <thead><tr><th>Name</th><th>Code</th><th class="num">Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody><tr><td colspan="5"><div class="empty" style="border:0"><strong>No products yet</strong>Add your first product to see it here.</div></td></tr></tbody>
+    </table></div></div>
+    <div class="only-phone"><div class="list-card">
+      <div class="row"><span class="title">Product name</span><span class="badge badge-ok">Active</span></div>
+      <div class="row muted"><span>Code</span><span>৳ —</span></div>
+      <div class="actions"><button class="btn btn-sm">Edit</button><button class="btn btn-sm">View</button><button class="btn btn-sm">Print</button></div>
+    </div></div>
+
+    <p style="margin-top:16px"><span class="badge">Neutral</span> <span class="badge badge-ok">OK</span>
+      <span class="badge badge-warn">Low stock</span> <span class="badge badge-danger">Out of stock</span>
+      <span class="badge badge-info">Info</span></p>
+    <div class="btn-row"><button class="btn" id="mBtn">Open modal</button><button class="btn" id="tBtn">Show toast</button></div>
+  </div></main>
+</div>
+
+<div class="modal-backdrop hidden" id="modal"><div class="modal">
+  <h2>Delete this item?</h2><p class="muted">Destructive actions always ask for confirmation.</p>
+  <div class="modal-actions"><button class="btn" id="mClose">Cancel</button><button class="btn btn-danger">Delete</button></div>
+</div></div>
+<div class="toast-area" id="toasts"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const toggle = o => { $('sidebar').classList.toggle('open', o); $('backdrop').classList.toggle('open', o); };
+  $('menuBtn').onclick = () => toggle(true); $('backdrop').onclick = () => toggle(false);
+  $('mBtn').onclick = () => $('modal').classList.remove('hidden'); $('mClose').onclick = () => $('modal').classList.add('hidden');
+  $('tBtn').onclick = () => { const t = document.createElement('div'); t.className = 'toast ok'; t.textContent = 'Saved'; $('toasts').append(t); setTimeout(() => t.remove(), 2500); };
+</script>
+</body>
+</html>

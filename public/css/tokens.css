@@ -1,0 +1,67 @@
+/*
+FILE: public/css/tokens.css
+PURPOSE: Design tokens (colors, spacing, radius, type, shadows). Change the look here only.
+STATUS: written (Task 2b)
+*/
+:root {
+  color-scheme: light dark;
+
+  /* Brand */
+  --brand: #0f766e;
+  --brand-strong: #115e59;
+  --brand-soft: #ccfbf1;
+  --on-brand: #ffffff;
+
+  /* Surfaces & text (light) */
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f4;
+  --border: #d9dee4;
+  --text: #111827;
+  --text-muted: #5b6573;
+
+  /* Status */
+  --ok: #15803d;      --ok-soft: #dcfce7;
+  --warn: #b45309;    --warn-soft: #fef3c7;
+  --danger: #b91c1c;  --danger-soft: #fee2e2;
+  --info: #1d4ed8;    --info-soft: #dbeafe;
+
+  /* Space, radius, shadow */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --radius: 10px; --radius-sm: 6px; --radius-lg: 16px;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.2);
+
+  /* Type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.375rem; --fs-2xl: 1.75rem;
+
+  /* Sizes */
+  --tap: 44px;            /* minimum touch target */
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #2dd4bf; --brand-strong: #5eead4; --brand-soft: #134e4a; --on-brand: #04201d;
+    --bg: #0e1217; --surface: #161b22; --surface-2: #1d242d; --border: #2b3440;
+    --text: #e8edf2; --text-muted: #9aa7b5;
+    --ok: #4ade80; --ok-soft: #14301f;
+    --warn: #fbbf24; --warn-soft: #36290c;
+    --danger: #f87171; --danger-soft: #3a1717;
+    --info: #60a5fa; --info-soft: #14233f;
+    --shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --brand: #2dd4bf; --brand-strong: #5eead4; --brand-soft: #134e4a; --on-brand: #04201d;
+  --bg: #0e1217; --surface: #161b22; --surface-2: #1d242d; --border: #2b3440;
+  --text: #e8edf2; --text-muted: #9aa7b5;
+  --ok: #4ade80; --ok-soft: #14301f;
+  --warn: #fbbf24; --warn-soft: #36290c;
+  --danger: #f87171; --danger-soft: #3a1717;
+  --info: #60a5fa; --info-soft: #14233f;
+  --shadow: 0 1px 2px rgba(0,0,0,.5);
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in - JR FASHION POS</title>
+<!--
+FILE: public/pages/login.html
+PURPOSE: Sign in, or create the owner account while the shop has no owner.
+PHASE: 1 (Task 4)   LOGIC: ../js/modules/login.js
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  .setup { max-width: 440px; margin: 0 auto; padding: var(--s5) var(--s4);
+    padding-top: calc(var(--s5) + env(safe-area-inset-top, 0px)); }
+  .res-ok { border-color: var(--ok); background: var(--ok-soft); }
+  .res-bad { border-color: var(--danger); background: var(--danger-soft); }
+  .tabs { display: flex; gap: var(--s2); margin-bottom: var(--s4); }
+  .tabs .btn { flex: 1; }
+  .tabs .btn[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-strong); }
+  .pw { display: flex; gap: var(--s2); }
+</style>
+</head>
+<body>
+<div class="setup">
+  <div class="brand" style="padding-left:0">JR FASHION POS</div>
+  <div id="tabs" class="tabs hidden">
+    <button type="button" class="btn" id="tabIn" aria-pressed="true">Sign in</button>
+    <button type="button" class="btn" id="tabUp" aria-pressed="false">Create owner</button>
+  </div>
+  <h1 id="title">Sign in</h1>
+  <p class="muted" id="hint"></p>
+
+  <div id="msg" class="card hidden" style="margin-bottom:var(--s4)" role="status" aria-live="polite"></div>
+
+  <form id="form" class="card" novalidate>
+    <div class="field"><label class="label" for="email">Email</label>
+      <input class="input" id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label class="label" for="password">Password</label>
+      <div class="pw"><input class="input" id="password" type="password" autocomplete="current-password">
+        <button type="button" class="btn" id="toggleEye" aria-label="Show or hide password">Show</button></div></div>
+    <div class="field hidden" id="confirmField"><label class="label" for="password2">Repeat password</label>
+      <input class="input" id="password2" type="password" autocomplete="new-password"><span class="help">At least 8 characters.</span></div>
+    <button class="btn btn-primary btn-block" id="submit" type="submit">Sign in</button>
+  </form>
+
+  <p class="muted" style="margin-top:var(--s4);font-size:var(--fs-sm)">Shop connection: <span class="mono" id="shopUrl" style="word-break:break-all"></span>
+    · <a href="./setup.html">change</a></p>
+  <p id="apkLink" class="muted" style="margin-top:var(--s3);font-size:var(--fs-sm)"><a href="../downloads/jr-fashion-pos.apk" download="jr-fashion-pos.apk">📱 Download the Android app (APK)</a></p>
+</div>
+<script type="module">
+  import { isNative } from '../js/core/native-plugin.js';
+  if (isNative()) document.getElementById('apkLink').remove();
+</script>
+<script type="module" src="../js/modules/login.js"></script>
+</body>
+</html>

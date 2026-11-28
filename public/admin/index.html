@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>JR FASHION Admin</title>
+<!--
+FILE: public/admin/index.html
+PURPOSE: Short address /admin for the shop owner -> POS (which asks for sign-in).
+-->
+<script type="module">
+  import { getConfig } from '/js/core/config.js';
+  location.replace(getConfig() ? '/pages/dashboard.html' : '/pages/setup.html');
+</script>
+</head>
+<body>
+<noscript>This app needs JavaScript. <a href="/pages/login.html">Sign in</a></noscript>
+</body>
+</html>

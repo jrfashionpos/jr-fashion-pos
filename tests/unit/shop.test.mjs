@@ -1,0 +1,20 @@
+// Run: node tests/unit/shop.test.mjs   (no dependencies)
+import * as S from '../../public/js/shop/shop-logic.js';
+import fs from 'node:fs';
+let fail = 0; const t = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++; };
+const wv = 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit';
+t('normal browser sees the shop', !S.opensPos({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome', signedIn: true }));
+t('Android app opens the POS', S.opensPos({ capacitor: {} }) && S.opensPos({ androidBridge: {} }) && S.opensPos({ userAgent: wv, signedIn: true }));
+t('Facebook in-app browser sees the shop', !S.opensPos({ userAgent: wv, signedIn: false }));
+t('"View shop" works inside the app', !S.opensPos({ capacitor: {}, search: '?shop=1' }));
+const id = 'aaaaaaaa-0000-4000-8000-000000000001';
+t('routes', S.parseRoute('#/p/' + id).id === id && S.parseRoute('#/c/Eid%20Collection').category === 'Eid Collection' && S.parseRoute('#/s/shirt').search === 'shirt');
+t('bad routes go home', ['', '#/p/xyz', '#/c/%E0%A4%A', '#/zz'].every(h => JSON.stringify(S.parseRoute(h)) === '{"page":"home"}'));
+t('links', S.telLink('01712-345678') === 'tel:01712345678' && S.waLink('01712345678').endsWith('/8801712345678') && S.waLink('') === null);
+t('only https links', S.safeLink('javascript:alert(1)') === null && S.safeLink('https://facebook.com/x') !== null);
+t('order text', S.orderText({ name: 'Shirt', price: 850, size: 'L', photoNo: 2 }).includes('সাইজ: L'));
+t('settings validation', !S.settingsRow({ phone: 'abc', facebook: 'http://x' }).ok && S.settingsRow({ phone: ' 01712345678 ' }).row.phone === '01712345678');
+const sql = fs.readFileSync(new URL('../../supabase/updates/014_online_shop.sql', import.meta.url), 'utf8');
+const publicPart = sql.slice(sql.indexOf('function public._shop_visible'), sql.indexOf('function public.restore_all'));
+t('public shop functions never read cost or sales', !/cost_code|purchase_cost|unit_cost|public\.sales|customers/.test(publicPart.replace(/--.*$/gm, '')));
+console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);

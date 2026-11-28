@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setup - JR FASHION POS</title>
+<!--
+FILE: public/pages/setup.html
+PURPOSE: First-run Setup screen. The shop enters ITS OWN Supabase Project URL + Publishable key.
+PHASE: 1 (Task 3)   LOGIC: ../js/modules/setup.js
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  .setup { max-width: 520px; margin: 0 auto; padding: var(--s5) var(--s4);
+    padding-top: calc(var(--s5) + env(safe-area-inset-top, 0px)); }
+  .res-ok { border-color: var(--ok); background: var(--ok-soft); }
+  .res-bad { border-color: var(--danger); background: var(--danger-soft); }
+  #result p { margin: 0 0 var(--s1); }
+</style>
+</head>
+<body>
+<div class="setup">
+  <div class="brand" style="padding-left:0">JR FASHION POS</div>
+  <h1>Connect your shop</h1>
+  <p class="muted">Enter the Supabase project made for this shop. Find both values in Supabase → Project Settings → API.
+    Use only the <strong>Publishable (anon)</strong> key, never a secret key.</p>
+
+  <div id="current" class="card hidden" style="margin-bottom:var(--s4)">
+    <div class="muted" style="font-size:var(--fs-sm)">Currently connected to</div>
+    <div class="mono" id="currentUrl" style="word-break:break-all"></div>
+    <button class="btn btn-sm btn-danger" id="resetBtn" style="margin-top:var(--s2)">Disconnect this device</button>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label class="label" for="url">Project URL</label>
+      <input class="input" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
+      <span class="error" id="urlErr"></span>
+    </div>
+    <div class="field">
+      <label class="label" for="key">Publishable key</label>
+      <input class="input mono" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sb_publishable_… or eyJ…">
+      <span class="help">Before connecting, run <code>supabase/setup/JR_POS_SETUP.sql</code> once in this project's SQL Editor.</span>
+      <span class="error" id="keyErr"></span>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="testBtn">Test connection</button>
+      <button class="btn btn-primary" id="saveBtn" disabled>Save &amp; continue</button>
+    </div>
+  </div>
+
+  <div id="result" class="card hidden" style="margin-top:var(--s4)" role="status" aria-live="polite"></div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal"><div class="modal">
+  <h2>Disconnect this device?</h2>
+  <p class="muted">The saved connection is removed from this browser only. Your shop data in Supabase is not touched.</p>
+  <div class="modal-actions"><button class="btn" id="mCancel">Cancel</button><button class="btn btn-danger" id="mConfirm">Disconnect</button></div>
+</div></div>
+
+<script type="module" src="../js/modules/setup.js"></script>
+</body>
+</html>

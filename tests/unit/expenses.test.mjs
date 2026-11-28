@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateExpense, buildQuery, sumAmounts, METHODS } from '../../public/js/modules/expenses-logic.js';
+const good={title:'Electric bill',amount:'1200.50',date:'2026-11-25',method:'bkash',reference:'TX123',note:'Nov',categoryId:'cat1'};
+test('valid expense values normalized',()=>{const r=validateExpense(good,{today:'2026-11-25'});assert.equal(r.ok,true);assert.equal(r.values.amount,1200.5);assert.equal(r.values.method,'bkash');});
+test('reject missing title, zero, future date and bad payment method',()=>{const r=validateExpense({...good,title:' ',amount:'0',date:'2026-11-26',method:'wire'},{today:'2026-11-25'});assert.equal(r.ok,false);assert.ok(r.errors.title);assert.ok(r.errors.amount);assert.ok(r.errors.date);assert.ok(r.errors.method);});
+test('reject more than two decimals and too-long reference',()=>{assert.ok(validateExpense({...good,amount:'3.001'},{today:'2026-11-25'}).errors.amount);assert.ok(validateExpense({...good,reference:'x'.repeat(81)},{today:'2026-11-25'}).errors.reference);});
+test('query filters active status, category, dates and search',()=>{const q=buildQuery({status:'active',category:'cat-id',from:'2026-11-01',to:'2026-11-25',q:'Rent',page:2,pageSize:50});assert.match(q,/status=eq.active/);assert.match(q,/category_id=eq.cat-id/);assert.match(q,/expense_date=gte.2026-11-01/);assert.match(q,/expense_date=lte.2026-11-25/);assert.match(q,/limit=50/);assert.match(q,/offset=50/);});
+test('all status omits status condition and voided is filtered',()=>{assert.doesNotMatch(buildQuery({status:'all'}),/status=eq/);assert.match(buildQuery({status:'voided'}),/status=eq.voided/);});
+test('sum only active rows by default, cents-safe',()=>{assert.equal(sumAmounts([{amount:'1.10',status:'active'},{amount:'2.20',status:'active'},{amount:'5',status:'voided'}]),3.3);});
+test('payment methods exposed',()=>assert.equal(METHODS.cash,'Cash'));
+test('accepts two-decimal amounts affected by floating point',()=>{for(const amount of ['1.10','0.29','19.99','1200.55'])assert.equal(validateExpense({...good,amount},{today:'2026-11-25'}).ok,true,amount);});

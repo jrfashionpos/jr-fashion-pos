@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supplier - JR FASHION POS</title>
+<!--
+FILE: public/pages/supplier.html
+PURPOSE: One supplier: summary, purchases, ledger. Opened as supplier.html?id=<uuid>.
+PHASE: 5 (Task 19)   LOGIC: ../js/modules/supplier.js (calls boot('suppliers'); the Suppliers menu item stays highlighted)
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>.tabs .btn[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-strong)}</style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="page">
+    <p class="muted">Loading…</p>
+  </div></main>
+</div>
+<script type="module" src="../js/modules/supplier.js"></script>
+</body>
+</html>

@@ -1,10 +1,15 @@
 node_modules/
-android/
 .DS_Store
-Thumbs.db
+*.log
 .env
 .env.*
-*.log
-*.keystore
-*.jks
-local.properties
+*service_role*
+legacy-reference/*
+!legacy-reference/README.md
+android/node_modules/
+android/www/
+android/android/
+android/package-lock.json.bak
+
+# old ZIP backups must never be uploaded
+*.zip

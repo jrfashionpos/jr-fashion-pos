@@ -1,21 +1,10 @@
 {
-  "name": "jr-fashion-pos-v2",
-  "version": "2.0.0",
+  "name": "jr-fashion-pos",
+  "version": "0.1.0",
   "private": true,
-  "description": "JR Fashion POS with sequential product codes, stock valuation and MP58T Bluetooth thermal printing",
+  "description": "Single-shop POS (static web app + Supabase). No build step.",
   "scripts": {
-    "android:add": "npx cap add android",
-    "android:sync": "npx cap sync android",
-    "android:open": "npx cap open android",
-    "android:build": "node scripts/sync-www.js && node scripts/build-android.js",
-    "android:prepare": "node scripts/prepare-android.js",
-    "sync:www": "node scripts/sync-www.js"
+    "test": "node --test tests/unit/*.test.mjs"
   },
-  "dependencies": {
-    "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
-  }
+  "type": "module"
 }

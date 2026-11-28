@@ -1,0 +1,96 @@
+/*
+FILE: public/css/layout.css
+PURPOSE: App shell: top bar, sidebar (desktop) / drawer (mobile), page area, safe-area insets.
+HTML contract (built later by js/core/app.js + router.js):
+  <div class="app">
+    <header class="topbar"><button class="menu-btn">..</button><span class="topbar-title"></span></header>
+    <div class="backdrop"></div>
+    <aside class="sidebar" id="sidebar"> <nav class="nav">..</nav> <div class="sidebar-footer">..</div> </aside>
+    <main class="main"><div class="page"> .. </div></main>
+  </div>
+  Drawer open = add class "open" to .sidebar and .backdrop.
+STATUS: written (Task 2b)
+*/
+.app { min-height: 100dvh; }
+.topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--s3);
+  height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--s4) 0;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.menu-btn { min-width: var(--tap); min-height: var(--tap); font-size: 1.4rem; background: none;
+  border: 0; color: var(--text); cursor: pointer; }
+.topbar-title { font-weight: 700; }
+
+.sidebar { position: fixed; z-index: 50; top: 0; bottom: 0; left: 0; width: min(86vw, var(--sidebar-w));
+  display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateX(-102%); transition: transform .2s ease; overflow-y: auto; }
+.sidebar.open { transform: none; box-shadow: var(--shadow-lg); }
+.backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: none; }
+.backdrop.open { display: block; }
+
+.brand { padding: var(--s4); font-weight: 800; font-size: var(--fs-lg); color: var(--brand); }
+.nav { display: flex; flex-direction: column; padding: 0 var(--s2); gap: 2px; flex: 1; }
+.nav a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--s3);
+  color: var(--text); text-decoration: none; border-radius: var(--radius-sm); }
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: var(--brand-soft); color: var(--brand-strong); font-weight: 700; }
+.sidebar-footer { padding: var(--s3) var(--s4); border-top: 1px solid var(--border);
+  font-size: var(--fs-xs); color: var(--text-muted); display: grid; gap: var(--s1); }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ok); margin-right: 6px; }
+.status-dot.offline { background: var(--danger); }
+
+.main { min-width: 0; padding: var(--s4); padding-left: max(var(--s4), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s4), env(safe-area-inset-right, 0px));
+  padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom, 0px)); }
+.page { max-width: 1200px; margin: 0 auto; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--s3); margin-bottom: var(--s4); }
+.page-header h1 { margin: 0; font-size: var(--fs-xl); }
+.grid { display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; }
+@media (min-width: 700px) { .grid.cols-3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .grid.cols-4 { grid-template-columns: repeat(4, 1fr); } }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
+.toolbar .input, .toolbar .select { width: auto; flex: 1 1 160px; }
+
+/* Desktop: permanent sidebar, no top bar */
+@media (min-width: 900px) {
+  .topbar { display: none; }
+  .backdrop { display: none !important; }
+  .sidebar { transform: none; box-shadow: none; }
+  .main { margin-left: var(--sidebar-w); padding: var(--s5); }
+}
+
+/* Task 5 additions */
+body.nav-open { overflow: hidden; }
+.sidebar-footer .owner { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-footer .btn { margin-top: var(--s2); }
+.sidebar[inert] { visibility: hidden; }
+
+/* Quick navigation bar (bottom). Shows on scroll up, hides on scroll down. */
+:root { --qnav-h: 58px; }
+.quick-nav { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; display: flex; gap: 2px;
+  padding: 4px max(var(--s2), env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(var(--s2), env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -2px 10px rgba(0,0,0,.08);
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; transition: transform .22s ease; }
+.quick-nav::-webkit-scrollbar { display: none; }
+.quick-nav.hidden, .quick-nav.kb { transform: translateY(110%); }
+.quick-nav a { flex: 1 0 68px; scroll-snap-align: center; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 48px; gap: 1px; color: var(--text-muted); text-decoration: none; border-radius: var(--radius-sm); font-size: var(--fs-xs); }
+.quick-nav a:hover { background: var(--surface-2); }
+.quick-nav a[aria-current="page"] { color: var(--brand-strong); background: var(--brand-soft); font-weight: 700; }
+.qn-icon { font-size: 1.2rem; line-height: 1; }
+body.has-qnav .main { padding-bottom: calc(var(--s5) + var(--qnav-h) + env(safe-area-inset-bottom, 0px)); }
+body.qnav-visible .pos-bar { bottom: calc(var(--qnav-h) + env(safe-area-inset-bottom, 0px)); }
+.pos-bar { transition: bottom .22s ease; }
+@media (min-width: 900px) { .quick-nav { left: var(--sidebar-w); }
+  .quick-nav a { flex: 1 0 76px; } }
+@media print { .quick-nav { display: none !important; } }
+
+/* never let one wide element make the whole page scroll sideways */
+html, body { max-width: 100%; overflow-x: clip; }
+.page { min-width: 0; }
+/* Inside a labelled field the flex size above would become HEIGHT (very tall date boxes): keep normal height */
+.toolbar .field > .input, .toolbar .field > .select { flex: none; width: 100%; }
+/* A button row that stands directly on a page (Save, Back...) never touches the card above or below */
+.page > .btn-row { margin: var(--s4) 0; }

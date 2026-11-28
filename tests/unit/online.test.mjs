@@ -1,0 +1,23 @@
+// Run: node tests/unit/online.test.mjs   (no dependencies)
+import * as O from '../../public/js/modules/online-logic.js';
+import fs from 'node:fs';
+let fail = 0; const t = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++; };
+const f = O.formFrom(null);
+t('new form is off and empty', !f.is_online && f.sizes_text === '' && !f.photos.length);
+t('typed sizes', JSON.stringify(O.parseSizes(' 28, 29 ,30,, 29\n8-10, Free Size ')) === '["28","29","30","8-10","Free Size"]');
+f.is_online = true;
+t('online needs a photo', O.buildRow('p1', f).errors.length === 1);
+t('long size refused', !O.buildRow('p1', { ...f, is_online: false, sizes_text: 'x'.repeat(21) }).ok);
+f.photos = ['a.jpg', 'b.jpg']; f.sizes_text = 'XXL, 1'; O.makeMain(f, 'b.jpg');
+const r = O.buildRow('p1', f);
+t('valid row, main photo first', r.ok && r.row.photos[0] === 'b.jpg' && r.row.online_category === null && r.row.product_id === 'p1');
+const o = x => O.buildRow('p1', { ...f, offer_price: x }, 500);
+t('offer must be lower than price', o('450').row.offer_price === 450 && !o('500').ok && !o('-1').ok && o('').row.offer_price === null);
+t('too many photos refused', !O.buildRow('p1', { ...f, photos: Array(9).fill('x') }).ok);
+O.removePhoto(f, 'a.jpg'); O.removePhoto(f, 'b.jpg');
+t('removing the last photo turns online off', !f.is_online);
+t('photo is made smaller, never bigger', JSON.stringify(O.fitSize(4000, 3000)) === '{"width":1200,"height":900}' && O.fitSize(500, 400).width === 500);
+t('photo address', O.photoUrl('https://x.supabase.co', 'p/a.jpg') === 'https://x.supabase.co/storage/v1/object/public/product-photos/p/a.jpg');
+const sql = fs.readFileSync(new URL('../../supabase/updates/013_online_products.sql', import.meta.url), 'utf8');
+t('SQL gives the public no table access', !/grant[^;]+to[^;]*\banon\b/i.test(sql));
+console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);

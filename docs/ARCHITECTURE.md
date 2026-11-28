@@ -1,0 +1,12 @@
+# ARCHITECTURE (simple on purpose)
+- Static web app: plain HTML + CSS + JavaScript (ES modules). **No build step.** Cloudflare Pages serves `public/`.
+- One HTML page per menu item in `public/pages/`. Shared logic in `public/js/core/`, one file per feature in `public/js/modules/`.
+- Backend = the shop's own Supabase project (PostgreSQL + Auth + Row-Level Security). Created by `supabase/setup/JR_POS_SETUP.sql`.
+- Business rules that must never be wrong (stock posting, sale posting, cost decode, product code) run **inside the database** as functions, so a double-click or network retry cannot corrupt data.
+- Money = numeric in the database, never floating point. Time stored in UTC, shown in Asia/Dhaka.
+- Stock, customer due and supplier due are always calculated from append-only history (stock_movements, customer_ledger, supplier_ledger).
+- The app stores only the shop's Project URL + Publishable key (in the browser). Secret keys never enter the app.
+- Database changes: new numbered file in `supabase/updates/`, never edit an old one after it was used; bump `app_meta.schema_version`.
+- No third-party JavaScript library is needed so far: Supabase Auth and database calls use plain fetch (core/supabase-client.js, core/auth.js).
+- Pages use ES modules, so open the app through a web server (Cloudflare Pages, or `python3 -m http.server` inside `public/`), not by double-clicking the file.
+- Android (Phase 10): Capacitor wraps the same `public/` folder.

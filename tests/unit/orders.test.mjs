@@ -1,0 +1,25 @@
+// Run: node tests/unit/orders.test.mjs   (no dependencies)
+import * as C from '../../public/js/shop/cart-logic.js';
+import { ordersQuery } from '../../public/js/modules/online-orders-logic.js';
+import { parseRoute, settingsRow } from '../../public/js/shop/shop-logic.js';
+import fs from 'node:fs';
+let fail = 0; const t = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++; };
+const line = { id: 'a', name: 'Shirt', price: 850.5, photo: 'x.jpg', size: 'L', qty: 2 };
+let cart = C.addLine([], line).cart; cart = C.addLine(cart, { ...line, qty: 20 }).cart; cart = C.addLine(cart, { ...line, size: 'M', qty: 1 }).cart;
+t('same item merges, at most 10; other size is a new line', cart.length === 2 && cart[0].qty === 10);
+t('money adds exactly', C.subtotal(cart) === 9355.5 && C.total(cart, 60.1) === 9415.6);
+t('cart limit', !C.addLine(Array.from({ length: 20 }, (_, i) => ({ ...line, id: 'p' + i })), line).ok);
+t('damaged saved cart is cleaned', C.cleanCart('x').length === 0 && C.cleanCart([null, { id: 1 }, { ...line, qty: -4 }])[0].qty === 1);
+t('delivery charge by district', C.chargeFor({ delivery_inside: 60, delivery_outside: 120 }, 'ঢাকা') === 60 && C.chargeFor({ delivery_inside: 60, delivery_outside: 120 }, 'সিলেট') === 120 && C.chargeFor({}, 'x') === null);
+t('ordering needs both charges (0 is fine)', C.canOrder({ delivery_inside: 0, delivery_outside: 0 }) && !C.canOrder({ delivery_inside: 60, delivery_outside: null }));
+const fresh = C.refreshCart(cart, new Map([['a', { name: 'Shirt', price: 900, in_stock: true, size_type: 'shirt', sizes: ['L'], photos: ['y.jpg'] }]]));
+t('refresh: new price, missing size dropped, photo replaced', fresh.cart.length === 1 && fresh.cart[0].price === 900 && fresh.cart[0].photo === 'y.jpg' && fresh.notes.length >= 2);
+t('refresh drops unavailable', C.refreshCart(cart, new Map([['a', null]])).cart.length === 0);
+t('mobile numbers', C.normalizeMobile('+880 1712-345678') === '01712345678' && C.normalizeMobile('০১৭১২৩৪৫৬৭৮') === '01712345678' && C.normalizeMobile('12345') === null);
+t('form check', !C.checkForm({}).ok && C.checkForm({ name: 'Rahim', mobile: '01712345678', district: 'ঢাকা', address: 'House 1, Mirpur' }).ok);
+t('routes', parseRoute('#/cart').page === 'cart' && parseRoute('#/checkout').page === 'checkout');
+t('delivery setting validation', settingsRow({ delivery_inside: '60', delivery_outside: '' }).row.delivery_outside === null && !settingsRow({ delivery_inside: '-1' }).ok && !settingsRow({ delivery_outside: '99999' }).ok);
+t('order search is safe', !decodeURIComponent(ordersQuery({ q: 'a),status.eq.(x' })).includes('a),') && decodeURIComponent(ordersQuery({ q: 'ON-1005' })).includes('order_no.eq.1005'));
+const sql = fs.readFileSync(new URL('../../supabase/updates/015_online_orders.sql', import.meta.url), 'utf8');
+t('64 districts, same in app and database', C.DISTRICTS.length === 64 && sql.includes("array['" + C.DISTRICTS.join("','") + "']"));
+console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);

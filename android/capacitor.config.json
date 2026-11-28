@@ -1,0 +1,6 @@
+{
+  "appId": "com.jrfashion.pos",
+  "appName": "JR FASHION POS",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

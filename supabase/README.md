@@ -1,0 +1,4 @@
+# কোন SQL চালাবেন
+- আগে থেকে চালু Project-এ এই ভার্সনের জন্য: `updates/020_shop_sections.sql`, তারপর `updates/021_free_sizes.sql`, তারপর `updates/022_hero_slider.sql`, তারপর `updates/023_offers.sql`, তারপর `updates/024_clean_null_text.sql`।
+- **নতুন Supabase Project:** শুধু `setup/JR_POS_SETUP.sql` একবার Run করুন।
+- `updates/` ফোল্ডার: আগে থেকে চালু Project আপডেট করার পুরোনো ধাপ। নতুন Project-এ লাগবে না।

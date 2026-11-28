@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3f37">
+<meta name="description" content="JR FASHION অনলাইন শপ">
+<meta property="og:title" content="JR FASHION">
+<meta property="og:description" content="JR FASHION অনলাইন শপ">
+<title>JR FASHION</title>
+<!--
+FILE: public/index.html
+PURPOSE: Entry point. A visitor in a browser gets the online shop. The owner's Android app goes to the POS.
+         No connection configured -> Setup. The POS address for the owner: /admin
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/shop.css">
+<script type="module">
+  import { getConfig } from './js/core/config.js';
+  import { getSession } from './js/core/auth.js';
+  import { opensPos } from './js/shop/shop-logic.js';
+  if (!getConfig()) location.replace('pages/setup.html');
+  else if (opensPos({ search: location.search, capacitor: window.Capacitor, androidBridge: window.androidBridge,
+    userAgent: navigator.userAgent, signedIn: !!getSession() })) location.replace('pages/dashboard.html');
+  else import('./js/shop/shop.js').then(m => m.startShop());
+</script>
+</head>
+<body>
+<div id="shop"></div>
+<noscript>এই দোকান দেখতে JavaScript চালু করুন। <a href="admin/">Admin</a></noscript>
+</body>
+</html>

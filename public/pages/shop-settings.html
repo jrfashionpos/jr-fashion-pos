@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop Settings - JR FASHION POS</title>
+<!--
+FILE: public/pages/shop-settings.html
+PURPOSE: Online shop name, logo, banner, contact, return policy, open/closed
+LOGIC: ../js/modules/shop-settings.js (calls boot('shop-settings') for sign-in + menu)
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  .shop-pic { max-width: 100%; max-height: 140px; display: block; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: var(--s2); }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="page">
+    <div class="page-header"><h1>Shop Settings</h1></div>
+    <p class="muted">Loading…</p>
+  </div></main>
+</div>
+<script type="module" src="../js/modules/shop-settings.js"></script>
+</body>
+</html>
