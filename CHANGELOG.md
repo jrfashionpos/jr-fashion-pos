@@ -1,7 +1,6 @@
 # CHANGELOG
-## Courier settlement fix (2026-11-28)
-- Existing project: run `024_clean_null_text.sql` once, then upload the code.
-- Online Orders > Courier Settlement: "nullnull" no longer shows (old saved values are cleaned, new ones are blocked). Received Date shows the date only, on one line.
+## Offer slider + discount percent (2026-11-29)
+- No new SQL. Offers now come only from products: slider with discount %, tap opens the product. The manual offer banner is removed.
 ## Offers (2026-11-28)
 - Existing project: run `023_offers.sql` BEFORE uploading the code.
 - Offer banner (Shop Settings), offer price + last day per product (Online Products), offer row on the shop home. Online orders use the offer price; POS prices are unchanged.
