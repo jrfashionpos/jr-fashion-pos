@@ -197,3 +197,4 @@ html { scroll-padding-top: 140px; }
 .s-was { margin-left: 4px; color: #66736f; font-size: .8em; font-weight: 500; }
 .s-badge-offer { background: var(--marigold); color: var(--ink); }
 .s-badge-offer { background: #8c2019; color: #fff; }
+.s-banner-link { display: block; }
