@@ -24,6 +24,10 @@ PURPOSE: Entry point. A visitor in a browser gets the online shop. The owner's A
     userAgent: navigator.userAgent, signedIn: !!getSession() })) location.replace('pages/dashboard.html');
   else import('./js/shop/shop.js').then(m => m.startShop());
 </script>
+<link rel="manifest" href="/shop.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="icon" href="/assets/icon-192.png">
+<script src="/js/pwa.js"></script>
 </head>
 <body>
 <div id="shop"></div>
