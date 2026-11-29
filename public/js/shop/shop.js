@@ -72,6 +72,8 @@ function footer() {
       wa ? contact('wa', 'WhatsApp', 'মেসেজ পাঠান', wa, true) : null,
       fb ? contact('fb', 'Facebook', 'আমাদের পেজ দেখুন', fb, true) : null),
     info.visible ? el('details', {}, el('summary', {}, 'ফেরত নীতি'), el('p', { class: 's-pre' }, info.return_policy || S.DEFAULT_RETURN_POLICY)) : null,
+    window.Capacitor || matchMedia('(display-mode: standalone)').matches ? null
+      : el('button', { class: 's-btn s-primary', type: 'button', onclick: () => window.jrInstall && window.jrInstall() }, '📲 অ্যাপ ইনস্টল করুন'),
     adminLink()));
 }
 
