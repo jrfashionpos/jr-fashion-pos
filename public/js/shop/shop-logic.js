@@ -49,6 +49,8 @@ export function settingsRow(f) {
   const text = k => String(f[k] || '').trim() || null;
   const row = { id: 1, is_open: !!f.is_open, shop_name: text('shop_name'), logo: f.logo || null, banner: f.banner || null,
     phone: text('phone'), whatsapp: text('whatsapp'), address: text('address'), facebook: text('facebook'), return_policy: text('return_policy') };
+  row.banner_product = f.banner_product || null;
+  row.home_sections = homeLayout(f.home_sections);
   Object.assign(row, { offer_title: text('offer_title'), offer_text: text('offer_text'), offer_photo: f.offer_photo || null, offer_ends: f.offer_ends || null });
   const errors = [];
   if (row.offer_title && row.offer_title.length > 60) errors.push('Offer title: use at most 60 characters.');
@@ -71,4 +73,16 @@ export function settingsRow(f) {
 export function discountPercent(oldPrice, price) {
   const a = Number(oldPrice), b = Number(price);
   return a > 0 && b >= 0 && b < a ? Math.floor((a - b) * 100 / a + 1e-9) : 0;
+}
+
+/** shop home sections in their default order ("all products" is always last and always shown) */
+export const HOME_SECTIONS = ['slider', 'banner', 'offers', 'categories', 'perks', 'new', 'best', 'popular'];
+/** saved [{key,on}] -> every section exactly once: saved order first, missing ones added switched on */
+export function homeLayout(saved) {
+  const out = [];
+  for (const x of Array.isArray(saved) ? saved : []) {
+    if (x && HOME_SECTIONS.includes(x.key) && !out.some(o => o.key === x.key)) out.push({ key: x.key, on: x.on !== false });
+  }
+  for (const key of HOME_SECTIONS) if (!out.some(o => o.key === key)) out.push({ key, on: true });
+  return out;
 }

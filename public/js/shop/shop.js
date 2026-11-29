@@ -129,31 +129,47 @@ function heroSlider(items, label = 'বাছাই করা পণ্য', cls
 }
 
 /** Swipe rows on the home page. Empty or unavailable -> nothing is shown. */
-async function fillSections(box, hero, my) {
+/** Banner: own photo or the chosen product's photo; with a product it opens that product. */
+async function fillBanner(box, my) {
+  const r = await call('shop_banner');
+  const p = r.ok ? r.data : null;
+  if (my !== seq || !p) return;
+  box.replaceChildren(info.banner
+    ? el('a', { class: 's-banner-link', href: '#/p/' + p.id }, el('img', { class: 's-banner', src: url(info.banner), alt: p.name }))
+    : heroSlider([p], 'ব্যানার'));
+}
+
+async function fillSections(boxes, my) {
   const r = await call('shop_sections');
   if (my !== seq || !r.ok || !r.data) return;
-  if (r.data.slider?.length) hero.replaceChildren(heroSlider(r.data.slider));
-  box.replaceChildren(...SECTIONS.filter(([key]) => r.data[key]?.length).map(([key, title]) =>
-    el('section', {}, el('h2', { class: 's-title' }, title), el('div', { class: 's-rail' }, r.data[key].map(productCard)))));
+  if (r.data.slider?.length) boxes.slider.replaceChildren(heroSlider(r.data.slider));
+  for (const [key, title] of SECTIONS) {
+    if (r.data[key]?.length) boxes[key].replaceChildren(el('section', {}, el('h2', { class: 's-title' }, title), el('div', { class: 's-rail' }, r.data[key].map(productCard))));
+  }
 }
 
 async function showHome(route, my) {
-  const sections = el('div', {}), grid = el('div', { class: 's-grid' }), more = el('div', { class: 's-more' });
-  const cats = info.categories || [], offerBox = el('div', {});
-  const ready = loadOffers().then(() => { if (my === seq) drawOffers(offerBox); });
-  const hero = el('div', {}, info.banner ? el('img', { class: 's-banner', src: url(info.banner), alt: info.name || '' }) : null);
+  const home = !route.search && !route.category;
+  const grid = el('div', { class: 's-grid' }), more = el('div', { class: 's-more' });
+  const cats = info.categories || [];
+  const saved = home ? await call('shop_layout') : null;   // not available -> default order
+  if (my !== seq) return;
+  const boxes = Object.fromEntries(S.HOME_SECTIONS.map(key => [key, el('div', {})]));
   const chip = (label, href, on) => el('a', { class: 's-chip', href, 'aria-current': on ? 'true' : false }, label);
-  view.replaceChildren(...[
-    !route.search && !route.category ? hero : null,
-    !route.search && !route.category ? offerBox : null,
-    cats.length ? el('nav', { class: 's-chips', 'aria-label': 'ক্যাটাগরি' }, chip('সব', '#/', !route.category && !route.search),
-      cats.map(c => chip(c, '#/c/' + encodeURIComponent(c), route.category === c))) : null,
-    !route.search && !route.category ? sections : null,
-    el('h1', { class: 's-title s-all' }, route.search ? 'খোঁজার ফলাফল' : route.category || 'সব পণ্য'),
-    grid, more].filter(Boolean));
-  if (!route.search && !route.category && C.canOrder(info)) sections.before(el('ul', { class: 's-perks' },
+  const chips = cats.length ? el('nav', { class: 's-chips', 'aria-label': 'ক্যাটাগরি' }, chip('সব', '#/', !route.category && !route.search),
+    cats.map(c => chip(c, '#/c/' + encodeURIComponent(c), route.category === c))) : null;
+  if (chips) boxes.categories.append(chips);
+  if (info.banner) boxes.banner.append(el('img', { class: 's-banner', src: url(info.banner), alt: info.name || '' }));
+  if (C.canOrder(info)) boxes.perks.append(el('ul', { class: 's-perks' },
     el('li', {}, el('strong', {}, 'ক্যাশ অন ডেলিভারি'), 'পণ্য হাতে পেয়ে টাকা দিন'),
     el('li', {}, el('strong', {}, 'ডেলিভারি চার্জ'), 'ঢাকা ' + S.money(info.delivery_inside) + ', বাইরে ' + S.money(info.delivery_outside))));
+  const layout = S.homeLayout(saved?.ok ? saved.data : null).filter(x => x.on);
+  const on = key => layout.some(x => x.key === key);
+  view.replaceChildren(...[
+    ...(home ? layout.map(x => boxes[x.key]) : [chips]),     // category and search pages always keep the categories
+    el('h1', { class: 's-title s-all' }, route.search ? 'খোঁজার ফলাফল' : route.category || 'সব পণ্য'),
+    grid, more].filter(Boolean));
+  const ready = loadOffers().then(() => { if (my === seq && home && on('offers')) drawOffers(boxes.offers); });
   const active = view.querySelector('.s-chip[aria-current="true"]');
   if (active) active.parentNode.scrollLeft = active.offsetLeft - active.parentNode.offsetLeft - 16;
   let shown = 0;
@@ -171,7 +187,10 @@ async function showHome(route, my) {
     if (!shown) more.replaceChildren(note('কোনো পণ্য পাওয়া যায়নি।'));
     else more.replaceChildren(...(r.data.items.length && shown < r.data.total ? [el('button', { class: 's-btn', type: 'button', onclick: load }, 'আরও দেখুন')] : []));
   }
-  if (!route.search && !route.category) ready.then(() => fillSections(sections, hero, my));
+  if (home) ready.then(() => {
+    if (on('banner')) fillBanner(boxes.banner, my);
+    fillSections(boxes, my);
+  });
   await load();
 }
 
