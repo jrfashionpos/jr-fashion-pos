@@ -19,6 +19,10 @@ export function createQuickNav(activeKey) {
   const cur = bar.querySelector('[aria-current="page"]');   // open page is centred in the bar
   if (cur) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
   document.body.classList.add('has-qnav');
+  // Floating "new sale" bubble: stays on screen on every private page except the POS itself
+  if (activeKey !== 'pos' && MENU.some(m => m.key === 'pos'))
+    document.body.append(el('a', { class: 'pos-fab', href: './' + MENU.find(m => m.key === 'pos').href, 'aria-label': 'POS Sale' },
+      el('span', { 'aria-hidden': 'true' }, '🧾'), el('small', {}, 'POS')));
 
   let shown = true, lastY = window.scrollY, ticking = false;
   const set = on => { if (on === shown) return; shown = on; bar.classList.toggle('hidden', !on); document.body.classList.toggle('qnav-visible', on); };
