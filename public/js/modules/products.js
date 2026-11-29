@@ -6,6 +6,7 @@ PURPOSE: Products list: search (name / code / barcode, scanner friendly), filter
 STATUS: written (Task 10)  (real label printing = Task 11)
 */
 import { boot } from '../core/app.js';
+import { deleteButton } from './delete-record.js';
 import { statCards } from '../core/stat-cards.js';
 import { request } from '../core/supabase-client.js';
 import { getAccessToken } from '../core/auth.js';
@@ -50,7 +51,8 @@ function actions(r) {
   return el('div', { class: 'btn-row' },
     el('a', { class: 'btn btn-sm', href: './product-form.html?id=' + r.id }, 'Edit'),
     el('button', { class: 'btn btn-sm', type: 'button', onclick: () => openView(r) }, 'View'),
-    el('button', { class: 'btn btn-sm', type: 'button', onclick: () => openPrint(r) }, 'Print'));
+    el('button', { class: 'btn btn-sm', type: 'button', onclick: () => openPrint(r) }, 'Print'),
+    deleteButton('product', r, load));
 }
 
 function render() {

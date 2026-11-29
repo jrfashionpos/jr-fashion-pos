@@ -6,7 +6,7 @@ PURPOSE: Shop Settings + Courier Management
 import { boot } from '../core/app.js';
 import { request } from '../core/supabase-client.js';
 import { getAccessToken } from '../core/auth.js';
-import { el, toast } from '../core/ui.js';
+import { el, toast, confirmDialog } from '../core/ui.js';
 import { urlOf, uploadPhoto, deletePhoto } from '../core/photo-upload.js';
 import { settingsRow, homeLayout, DEFAULT_RETURN_POLICY } from '../shop/shop-logic.js';
 
@@ -413,10 +413,22 @@ async function init() {
         }
       }, courier.active ? 'Deactivate' : 'Activate');
 
+      const remove = el('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: async () => {
+        if (!await confirmDialog({ title: `Delete "${courier.name}"?`, confirmText: 'Delete',
+          message: 'It is removed from the courier list. Saved orders keep the courier name.' })) return;
+        remove.disabled = true;
+        const gone = await request('/rest/v1/online_couriers?id=eq.' + encodeURIComponent(courier.id),
+          { method: 'DELETE', token, headers: { Prefer: 'return=representation' } });
+        if (!gone.ok || !gone.data?.length) { remove.disabled = false; toast(gone.error || 'Courier not deleted.', 'error'); return; }
+        if (editingId === courier.id) resetCourierForm();
+        toast('Courier deleted.', 'ok');
+        await loadCouriers();
+      } }, 'Delete');
+
       courierList.append(
         el('div', {
-          style: 'display:flex;align-items:center;gap:var(--s2);padding:var(--s3) 0;border-bottom:1px solid var(--border)'
-        }, details, edit, toggle)
+          style: 'display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s3) 0;border-bottom:1px solid var(--border)'
+        }, details, edit, toggle, remove)
       );
     });
   };
