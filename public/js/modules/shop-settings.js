@@ -218,14 +218,6 @@ async function init() {
     picture('logo', 'Logo', 'A small square picture shown beside the shop name.'),
     picture('banner', 'Banner', 'A wide picture shown at the top of the shop home page. It is hidden while products are in the top slider (tick them in Online Products).'),
 
-    card('Offer banner',
-      el('p', { class: 'help' }, 'Shown on the shop home page when it has a title or a photo. Press Save after changing.'),
-      field('offer_title', 'Offer title', { maxlength: 60, placeholder: 'শীতের অফার' }),
-      field('offer_text', 'Offer details', { rows: 2, maxlength: 200 }),
-      field('offer_ends', 'Last day of the offer', { type: 'date' }, 'Empty = until you remove it.')
-    ),
-    picture('offer_photo', 'Offer photo', 'Optional picture for the offer banner.'),
-
     card('Return policy',
       field('return_policy', 'Shown at the bottom of the shop', {
         rows: 4, maxlength: 1500

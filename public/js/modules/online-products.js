@@ -5,6 +5,7 @@ PURPOSE: Online Products page.
 PHOTOS: Upload one image at a time, preview and save.
 */
 
+import { discountPercent } from '../shop/shop-logic.js';
 import { boot } from '../core/app.js';
 import { request } from '../core/supabase-client.js';
 import { getAccessToken } from '../core/auth.js';
@@ -573,9 +574,19 @@ async function showEditor(page, id) {
   const offerField = (key, label, attrs) => {
     const input = el('input', { class: 'input', id: 'op_' + key, ...attrs });
     input.value = form[key];
-    input.addEventListener('input', () => { form[key] = input.value; changed(); });
+    input.addEventListener('input', () => { form[key] = input.value; changed(); drawOfferNote(); });
     return el('div', { class: 'field' }, el('label', { class: 'label', for: 'op_' + key }, label), input);
   };
+
+  const offerNote = el('p', { class: 'help', role: 'status' });
+  function drawOfferNote() {
+    const price = Number(String(form.offer_price).trim()), regular = Number(product.selling_price);
+    const percent = price > 0 ? discountPercent(regular, price) : 0;
+    offerNote.textContent = price > 0 && price < regular
+      ? `Selling price ৳${regular}. Discount: ${percent}% (customer saves ৳${Math.round((regular - price) * 100) / 100}).`
+      : `Selling price ৳${regular}.`;
+  }
+  drawOfferNote();
 
   /* ---------- SAVE ---------- */
 
@@ -710,6 +721,7 @@ async function showEditor(page, id) {
 
     card('Offer',
       offerField('offer_price', 'Offer price (৳)', { inputmode: 'decimal', maxlength: 12 }),
+      offerNote,
       offerField('offer_ends', 'Last day of the offer', { type: 'date' }),
       el('p', { class: 'help' }, 'Empty price = no offer. Empty date = until you remove it. Only online orders use the offer price.')
     ),
