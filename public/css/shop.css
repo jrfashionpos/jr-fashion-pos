@@ -187,10 +187,13 @@ html { scroll-padding-top: 140px; }
 .s-dots button[aria-current="true"]::before { width: 22px; background: var(--green); }
 
 /* ---- Offers ---- */
-.s-offer { display: flex; overflow: hidden; margin-bottom: 16px; border-radius: 20px; background: var(--marigold); color: var(--ink); }
-.s-offer > div { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; padding: 16px; }
-.s-offer h2 { margin: 0; font-size: 24px; } .s-offer p { margin: 0; }
-.s-offer small { padding: 2px 10px; border-radius: 12px; background: #fff; font-weight: 600; }
-.s-offer img { flex: 0 0 42%; width: 42%; min-height: 150px; max-height: 240px; align-self: stretch; object-fit: cover; }
+/* offer slider uses the hero slider with warm colours */
+.s-hero-offer .s-slide { background: var(--marigold); color: var(--ink); }
+.s-hero-offer .s-slide-price { color: var(--ink); }
+.s-hero-offer .s-slide-btn { background: var(--deep); color: #fff; }
+.s-off { display: inline-block; padding: 2px 10px; border-radius: 12px; background: #8c2019; color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.s-price-big .s-off { margin-left: 8px; vertical-align: middle; }
+.s-slide .s-was { color: inherit; opacity: .75; }
 .s-was { margin-left: 4px; color: #66736f; font-size: .8em; font-weight: 500; }
 .s-badge-offer { background: var(--marigold); color: var(--ink); }
+.s-badge-offer { background: #8c2019; color: #fff; }
