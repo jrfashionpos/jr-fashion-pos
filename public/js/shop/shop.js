@@ -86,24 +86,29 @@ async function loadOffers() {
 const was = p => oldPrice.has(p.id) && Number(oldPrice.get(p.id)) > Number(p.price) ? el('del', { class: 's-was' }, S.money(oldPrice.get(p.id))) : null;
 const endDay = d => new Date(d + 'T12:00:00+06:00').toLocaleDateString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long' });
 
+/** '১৩% ছাড়', or 'অফার' when it is under 1% */
+function offText(p) {
+  const n = S.discountPercent(oldPrice.get(p.id), p.price);
+  return n ? n.toLocaleString('bn-BD') + '% ছাড়' : 'অফার';
+}
+/** running offers as a slider; each slide opens its product */
 function drawOffers(box) {
-  const b = offers.banner, list = (offers.items || []).filter(x => x.in_stock).slice(0, 12);
-  box.replaceChildren(...[
-    b ? el('section', { class: 's-offer' }, el('div', {}, b.title ? el('h2', {}, b.title) : null, b.text ? el('p', { class: 's-pre' }, b.text) : null,
-      b.ends ? el('small', {}, endDay(b.ends) + ' পর্যন্ত') : null), b.photo ? el('img', { src: url(b.photo), alt: b.title || 'অফার' }) : null) : null,
-    list.length ? el('section', {}, el('h2', { class: 's-title' }, 'চলমান অফার'), el('div', { class: 's-rail' }, list.map(productCard))) : null].filter(Boolean));
+  const list = (offers.items || []).filter(x => x.in_stock).slice(0, 12);
+  box.replaceChildren(...(list.length ? [el('h2', { class: 's-title' }, 'চলমান অফার'), heroSlider(list, 'চলমান অফার', 's-hero s-hero-offer')] : []));
 }
 
 const productCard = p => el('a', { class: 's-card' + (p.in_stock ? '' : ' is-out'), href: '#/p/' + p.id },
   picture(p.photo, p.name, 's-card-pic'),
   el('span', { class: 's-card-text' }, el('span', { class: 's-name' }, p.name), el('span', { class: 's-price' }, S.money(p.price), ' ', was(p)),
-    !p.in_stock ? el('span', { class: 's-badge' }, 'স্টক শেষ') : was(p) ? el('span', { class: 's-badge s-badge-offer' }, 'অফার') : null));
+    !p.in_stock ? el('span', { class: 's-badge' }, 'স্টক শেষ') : was(p) ? el('span', { class: 's-badge s-badge-offer' }, offText(p)) : null));
 
 const SECTIONS = [['new', 'নিউ অ্যারাইভাল'], ['best', 'বেস্ট সেলার'], ['popular', 'পপুলার পণ্য']];
 /** Top slider of products the owner ticked. Swipe, dots, moves by itself until the customer touches it. */
-function heroSlider(items) {
+function heroSlider(items, label = 'বাছাই করা পণ্য', cls = 's-hero') {
   const track = el('div', { class: 's-hero-track' }, items.map(p => el('a', { class: 's-slide', href: '#/p/' + p.id },
-    el('span', { class: 's-slide-text' }, el('strong', {}, p.name), el('span', { class: 's-slide-price' }, S.money(p.price)),
+    el('span', { class: 's-slide-text' }, was(p) ? el('span', { class: 's-off' }, offText(p)) : null, el('strong', {}, p.name),
+      el('span', { class: 's-slide-price' }, S.money(p.price), ' ', was(p)),
+      p.ends ? el('small', {}, endDay(p.ends) + ' পর্যন্ত') : null,
       el('span', { class: 's-slide-btn' }, 'অর্ডার করুন')),
     picture(p.photo, p.name, 's-slide-pic'))));
   let now = 0, stopped = items.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -114,7 +119,7 @@ function heroSlider(items) {
     now = Math.round(track.scrollLeft / (track.clientWidth || 1));
     dots.forEach((d, i) => i === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
   }, { passive: true });
-  const box = el('section', { class: 's-hero', 'aria-label': 'বাছাই করা পণ্য' }, track, el('div', { class: 's-dots' }, dots));
+  const box = el('section', { class: cls, 'aria-label': label }, track, el('div', { class: 's-dots' }, dots));
   ['pointerdown', 'touchstart', 'focusin', 'wheel'].forEach(name => box.addEventListener(name, () => { stopped = true; }, { passive: true }));
   const timer = setInterval(() => {
     if (!box.isConnected || stopped) { clearInterval(timer); return; }
@@ -222,7 +227,7 @@ async function showProduct(id, my) {
   }
   view.replaceChildren(el('a', { class: 's-back', href: '#/' }, '← সব পণ্য'),
     el('div', { class: 's-product' }, el('div', {}, big, thumbs),
-      el('div', {}, el('h1', { class: 's-title' }, p.name), el('p', { class: 's-price s-price-big' }, S.money(p.price), ' ', was(p)),
+      el('div', {}, el('h1', { class: 's-title' }, p.name), el('p', { class: 's-price s-price-big' }, S.money(p.price), ' ', was(p), was(p) ? el('span', { class: 's-off' }, offText(p)) : null),
         el('p', { class: p.in_stock ? 's-in' : 's-out' }, p.in_stock ? 'স্টকে আছে' : 'স্টক শেষ'),
         p.sizes.length ? el('div', {}, el('h2', {}, 'সাইজ'), sizes) : null, order,
         p.description ? el('div', {}, el('h2', {}, 'বিবরণ'), el('p', { class: 's-pre' }, p.description)) : null)));

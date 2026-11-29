@@ -66,3 +66,9 @@ export function settingsRow(f) {
   if (row.return_policy && row.return_policy.length > 1500) errors.push('Return policy: use at most 1500 characters.');
   return errors.length ? { ok: false, errors } : { ok: true, row };
 }
+
+/** whole percent saved, rounded down so it is never overstated; 0 = no offer */
+export function discountPercent(oldPrice, price) {
+  const a = Number(oldPrice), b = Number(price);
+  return a > 0 && b >= 0 && b < a ? Math.floor((a - b) * 100 / a + 1e-9) : 0;
+}
