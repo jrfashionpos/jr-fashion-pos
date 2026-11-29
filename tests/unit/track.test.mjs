@@ -11,4 +11,6 @@ t('delivered', T.timeline({ status: 'delivered' }).every(x => x.state === 'done'
 t('cancelled', T.timeline({ status: 'cancelled', history: [] }).map(x => x.state).join() === 'done,stop');
 const sql = fs.readFileSync(new URL('../../supabase/updates/019_order_tracking.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '');
 t('no private fields', !/customer_name|address|admin_note|shipping_note|cost/.test(sql));
+const { discountPercent } = await import('../../public/js/shop/shop-logic.js');
+t('discount percent', discountPercent(750, 650) === 13 && discountPercent(1000, 750) === 25 && discountPercent(500, 500) === 0 && discountPercent(undefined, 5) === 0);
 console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);
