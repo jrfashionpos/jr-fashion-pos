@@ -8,7 +8,7 @@ import { request } from '../core/supabase-client.js';
 import { getAccessToken } from '../core/auth.js';
 import { el, toast } from '../core/ui.js';
 import { urlOf, uploadPhoto, deletePhoto } from '../core/photo-upload.js';
-import { settingsRow, DEFAULT_RETURN_POLICY } from '../shop/shop-logic.js';
+import { settingsRow, homeLayout, DEFAULT_RETURN_POLICY } from '../shop/shop-logic.js';
 
 const empty = (title, text) =>
   el('div', { class: 'empty' }, el('strong', {}, title), text);
@@ -185,6 +185,85 @@ async function init() {
     toast(res.row.is_open ? 'Saved. Shop is open.' : 'Saved. Shop is closed.', 'ok');
   });
 
+  // BANNER FROM A PRODUCT
+  const list = await request('/rest/v1/online_products?select=product_id,products(name,product_code)&is_online=eq.true&order=updated_at.desc&limit=500', { token });
+  const bannerSelect = el('select', { class: 'select', id: 'sh_banner_product' },
+    el('option', { value: '' }, 'No product (photo only)'),
+    (list.ok ? list.data : []).map(x => el('option', { value: x.product_id },
+      `${x.products?.name || 'Product'} (${x.products?.product_code || ''})`)));
+  // a saved product that is not in the list must not be lost by pressing Save
+  if (form.banner_product && ![...bannerSelect.options].some(o => o.value === form.banner_product)) {
+    bannerSelect.append(el('option', { value: form.banner_product }, 'Saved product (not online now)'));
+  }
+  bannerSelect.value = form.banner_product || '';
+  bannerSelect.addEventListener('change', () => { form.banner_product = bannerSelect.value; dirty = true; });
+
+  const bannerCard = picture('banner', 'Banner', 'Choose a product: tapping the banner opens it. Without a photo here, the product photo is the banner. Press Save after changing.');
+  bannerCard.append(el('div', { class: 'field' },
+    el('label', { class: 'label', for: 'sh_banner_product' }, 'Banner product'), bannerSelect,
+    list.ok ? null : el('p', { class: 'help' }, 'Could not load the product list. Reload the page.')));
+
+  // HOME PAGE SECTIONS: switch on/off, move by dragging or with the arrows
+  const NAMES = { slider: 'Top slider', banner: 'Banner', offers: 'Offer slider', categories: 'Categories',
+    perks: 'Cash on delivery and charges', new: 'New arrival', best: 'Best seller', popular: 'Popular products' };
+  form.home_sections = homeLayout(form.home_sections);
+  const sectionList = el('div', {}), rows = new Map(), spoken = el('p', { class: 'help', role: 'status' });
+  const arrange = () => {
+    form.home_sections.forEach((x, i) => {
+      const r = rows.get(x.key);
+      sectionList.append(r.node);
+      r.up.disabled = i === 0;
+      r.down.disabled = i === form.home_sections.length - 1;
+    });
+  };
+  const move = (key, to) => {
+    const list = form.home_sections, from = list.findIndex(x => x.key === key);
+    if (to < 0 || to >= list.length || to === from) return;
+    list.splice(to, 0, ...list.splice(from, 1));
+    dirty = true;
+    arrange();
+    spoken.textContent = `${NAMES[key]} moved to place ${to + 1}. Press Save.`;
+  };
+  const place = key => form.home_sections.findIndex(x => x.key === key);
+  for (const x of form.home_sections) {
+    const check = el('input', { type: 'checkbox' });
+    check.checked = x.on;
+    check.addEventListener('change', () => { x.on = check.checked; dirty = true; });
+    const arrow = (text, label, step) => el('button', { class: 'btn btn-sm', type: 'button', 'aria-label': `${label} ${NAMES[x.key]}`,
+      onclick: () => move(x.key, place(x.key) + step) }, text);
+    const up = arrow('↑', 'Move up', -1), down = arrow('↓', 'Move down', 1);
+    const handle = el('span', { 'aria-hidden': 'true', title: 'Drag',
+      style: 'touch-action:none;user-select:none;cursor:grab;display:grid;place-items:center;min-width:32px;min-height:var(--tap);font-size:20px' }, '≡');
+    const node = el('div', { style: 'display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 0' }, handle,
+      el('label', { style: 'display:flex;flex:1;min-width:0;align-items:center;gap:var(--s2);min-height:var(--tap)' }, check, el('span', {}, NAMES[x.key])),
+      up, down);
+    handle.addEventListener('pointerdown', start => {
+      start.preventDefault();
+      node.style.opacity = '.5';
+      const drag = e => {
+        const to = form.home_sections.findIndex(o => {
+          const b = rows.get(o.key).node.getBoundingClientRect();
+          return e.clientY >= b.top && e.clientY <= b.bottom;
+        });
+        if (to >= 0) move(x.key, to);
+      };
+      const stop = () => {
+        node.style.opacity = '';
+        window.removeEventListener('pointermove', drag);
+        window.removeEventListener('pointerup', stop);
+        window.removeEventListener('pointercancel', stop);
+      };
+      window.addEventListener('pointermove', drag);
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+    });
+    rows.set(x.key, { node, up, down });
+  }
+  arrange();
+  const sectionsCard = card('Home page sections',
+    el('p', { class: 'help' }, 'Tick = shown. Drag ≡ or use the arrows to change the order, then press Save. "All products" is always shown at the bottom.'),
+    sectionList, spoken);
+
   page.append(
     card('Online shop',
       el('label', {
@@ -216,7 +295,8 @@ async function init() {
     ),
 
     picture('logo', 'Logo', 'A small square picture shown beside the shop name.'),
-    picture('banner', 'Banner', 'A wide picture shown at the top of the shop home page. It is hidden while products are in the top slider (tick them in Online Products).'),
+    sectionsCard,
+    bannerCard,
 
     card('Return policy',
       field('return_policy', 'Shown at the bottom of the shop', {
