@@ -3,7 +3,7 @@ FILE: public/js/shop/pixel.js
 PURPOSE: Meta (Facebook) Pixel of the customer online shop only; the POS / admin pages never load it.
          Customer name, mobile and address are never sent. If the pixel is blocked, the shop works as before.
 */
-export const PIXEL_ID = '1473976929545429';
+export const PIXEL_ID = '2244874232760505';
 
 export function startPixel() {
   if (window.fbq) return;
