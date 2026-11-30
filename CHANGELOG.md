@@ -1,4 +1,6 @@
 # CHANGELOG
+## Meta Pixel on the online shop (2026-11-30)
+- No new SQL. Pixel 1473976929545429 (`js/shop/pixel.js`): PageView, Search, ViewContent, AddToCart, InitiateCheckout, Purchase (when a cash-on-delivery order is placed), Contact. POS pages are not tracked.
 ## Offer slider + discount percent (2026-11-29)
 - No new SQL. Offers now come only from products: slider with discount %, tap opens the product. The manual offer banner is removed.
 ## Offers (2026-11-28)
