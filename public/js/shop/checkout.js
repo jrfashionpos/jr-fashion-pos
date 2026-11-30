@@ -7,6 +7,7 @@ import { el } from '../core/ui.js';
 import * as C from './cart-logic.js';
 import { money, telLink } from './shop-logic.js';
 import { rememberOrder } from './track.js';
+import { track, cartData } from './pixel.js';
 
 const KEY = 'jrshop.cart.v1';
 let memory = null;       // used when the browser refuses storage
@@ -66,6 +67,7 @@ export async function showCart({ view, call, url, isCurrent }) {
   draw();
 }
 
+let started = null;      // cart already reported as InitiateCheckout
 export async function showCheckout({ view, call, info, isCurrent, reloadInfo }) {
   view.replaceChildren(el('div', { class: 's-note' }, 'লোড হচ্ছে...'));
   await reloadInfo();                         // fresh delivery charge
@@ -118,7 +120,8 @@ export async function showCheckout({ view, call, info, isCurrent, reloadInfo }) 
       items: cart.map(x => ({ product_id: x.id, size: x.size, photo: x.photo, qty: x.qty })) } });
     button.disabled = false; button.textContent = 'অর্ডার কনফার্ম করুন';
     if (r.ok && r.data && r.data.order_no) {
-      done = { ...r.data, mobile: res.data.mobile }; saveCart([]); typed = {};
+      track('Purchase', cartData(cart, r.data.total), { eventID: 'ON-' + r.data.order_no });
+      done = { ...r.data, mobile: res.data.mobile }; saveCart([]); typed = {}; started = null;
       rememberOrder(r.data.order_no, res.data.mobile);
       if (isCurrent()) location.hash = '#/done';
       return;
@@ -135,6 +138,8 @@ export async function showCheckout({ view, call, info, isCurrent, reloadInfo }) 
   view.replaceChildren(el('a', { class: 's-back', href: '#/cart' }, '← কার্ট'), el('h1', { class: 's-title' }, 'অর্ডার করুন'), form);
   drawSummary();
   window.scrollTo(0, 0);
+  const key = JSON.stringify(getCart());
+  if (key !== started) { started = key; track('InitiateCheckout', cartData(getCart(), C.subtotal(getCart()))); }
 }
 
 export function showDone({ view, info }) {

@@ -13,6 +13,7 @@ import * as S from './shop-logic.js';
 import * as C from './cart-logic.js';
 import { getCart, saveCart, showCart, showCheckout, showDone } from './checkout.js';
 import { showTrack } from './track.js';
+import { startPixel, track, cartData } from './pixel.js';
 
 const PAGE = 24;
 const root = document.getElementById('shop');
@@ -232,7 +233,7 @@ async function showProduct(id, my) {
     const shop = C.canOrder(info);
     const add = () => {
       const res = C.addLine(getCart(), { id: p.id, name: p.name, price: Number(p.price), photo: p.photos[photo], size, qty });
-      if (res.ok) saveCart(res.cart);
+      if (res.ok) { saveCart(res.cart); const line = [{ id: p.id, qty }]; track('AddToCart', { ...cartData(line, Number(p.price) * qty), content_name: p.name }); }
       return res.ok;
     };
     const step = d => { qty = Math.min(C.MAX_QTY, Math.max(1, qty + d)); added = false; drawOrder(); };
@@ -253,6 +254,7 @@ async function showProduct(id, my) {
         p.sizes.length ? el('div', {}, el('h2', {}, 'সাইজ'), sizes) : null, order,
         p.description ? el('div', {}, el('h2', {}, 'বিবরণ'), el('p', { class: 's-pre' }, p.description)) : null)));
   drawPhoto(); drawSizes(); drawOrder();
+  track('ViewContent', { content_type: 'product', content_ids: [p.id], content_name: p.name, value: Number(p.price), currency: 'BDT' });
   window.scrollTo(0, 0);
 }
 
@@ -262,6 +264,8 @@ function render() {
   document.title = info.name || 'Shop';
   if (searchBox && document.activeElement !== searchBox) searchBox.value = route.search || '';
   if (route.page !== 'home') window.scrollTo(0, 0);
+  track('PageView');
+  if (route.search) track('Search', { search_string: route.search });
   const ctx = { view, call, url, info, isCurrent: () => my === seq, reloadInfo };
   if (route.page === 'product') showProduct(route.id, my);
   else if (route.page === 'cart') showCart(ctx);
@@ -284,6 +288,7 @@ export async function startShop() {
   view = el('main', { class: 's-wrap s-main' });
   root.replaceChildren(...[info.visible && !info.open ? el('p', { class: 's-preview' }, 'Preview: the shop is CLOSED. Only you (signed in) can see the products.') : null,
     header(), view, footer()].filter(Boolean));
+  startPixel();
   window.addEventListener('hashchange', render);
   render();
 }
