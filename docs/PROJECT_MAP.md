@@ -101,3 +101,7 @@ Status "placeholder" means it is not written yet.
 | `supabase/updates/006_returns_expenses.sql` | post_return (limits, restock/damage), void_expense | 7 |
 | `supabase/updates/007_reports_views.sql` | Task 24 reporting views (sales, purchases, returns, stock valuation and daily aggregates) | 8 |
 | `supabase/updates/008_backup_restore.sql` | export_all(), transactional restore function (uses jr.allow_restore), import_records dedupe | 9 |
+| `supabase/updates/025_landing_pages.sql` | landing_pages + landing_orders tables, shop_landing(), place_landing_order(), landing_stats(), restore_all with the new tables (also in JR_POS_SETUP.sql) | 12 |
+| `public/pages/landing-pages.html` + `public/js/modules/landing-pages.js` | Admin menu "Landing Pages": list with orders per page, editor (product, photos, texts, address, TikTok ID, on/off, copy link) | 12 |
+| `public/js/modules/landing-logic.js` | Pure rules: page address (slug), benefits, photo choice, row to save, link, offer countdown, order payload (tested) | 12 |
+| `public/lp.html` + `public/js/shop/landing.js` + `public/css/landing.css` | Customer landing page `/lp.html?s=<address>` with order form (cash on delivery) | 12 |
