@@ -1,0 +1,20 @@
+/*
+FILE: public/css/reviews.css
+PURPOSE: Look of customer reviews and videos on the customer pages (shop home and landing pages). Builds on css/shop.css.
+*/
+.lp-video h2, .lp-reviews h2 { margin: 0 0 10px; font-size: 20px; }
+.lp-video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.lp-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lp-reviews { display: flex; flex-direction: column; gap: 10px; }
+.lp-review { margin: 0; padding: 12px 14px; border-radius: 12px; background: #eef6f4; }
+.lp-review p { margin: 4px 0 6px; font-size: 16px; overflow-wrap: anywhere; }
+.lp-review footer { color: #44524f; font-weight: 600; }
+.lp-stars { color: #e0a100; letter-spacing: 2px; font-size: 18px; }
+.lp-shot { display: block; margin: 6px 0; }
+.lp-shot img { width: 100%; max-width: 360px; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.lp-video-item { margin-bottom: 14px; }
+.lp-video-item h3 { margin: 0 0 6px; font-size: 16px; }
+.s-trust { display: flex; flex-direction: column; gap: 24px; margin: 24px 0; }
+.lp-trust { display: flex; flex-direction: column; gap: 16px; }
+.lp-main > .lp-trust { margin-left: 16px; margin-right: 16px; }
+.lp-video-file { display: block; width: 100%; max-height: 80vh; border-radius: 12px; background: #000; }
