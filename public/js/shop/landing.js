@@ -3,7 +3,7 @@ FILE: public/js/shop/landing.js
 PURPOSE: The customer landing page (public/lp.html?s=<slug>): photos, headline, price, offer countdown, benefits,
          and the order form (cash on delivery) on the same page. Reads ONLY through shop_landing / shop_info and
          orders ONLY through place_landing_order() (025_landing_pages.sql), which uses the normal place_order().
-         All text is put on the page as text (never as HTML). Facebook Pixel as in the shop; TikTok Pixel only
+         All text is put on the page as text (never as HTML). Also shows the video (YouTube / Facebook embed) and customer reviews. Facebook Pixel as in the shop (pixel.js); TikTok Pixel only
          when the owner typed its ID on that landing page.
 */
 import { getConfig } from '../core/config.js';
@@ -73,6 +73,31 @@ function gallery(photos, alt, onShow) {
     'aria-pressed': String(i === 0), onclick: () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }) }, el('img', { src: url(p), alt: '' }))));
   return el('section', { class: 'lp-gallery', 'aria-label': 'পণ্যের ছবি' }, el('div', { class: 'lp-frame' }, track, counter),
     thumbs.length ? el('div', { class: 'lp-thumbs' }, thumbs) : null);
+}
+
+/* ---------- video (YouTube / Facebook link made by the owner) ---------- */
+function videoBox(lp) {
+  if (lp.video_path && L.isVideoPath(lp.video_path)) {       // video uploaded by the owner
+    return el('section', { class: 'lp-video' }, el('h2', {}, 'ভিডিও দেখুন'),
+      el('video', { class: 'lp-video-file', controls: true, playsinline: true, preload: 'metadata', src: L.videoUrl(getConfig().url, lp.video_path) }));
+  }
+  const v = L.parseVideo(lp.video_url);
+  if (!v) return null;
+  return el('section', { class: 'lp-video' }, el('h2', {}, 'ভিডিও দেখুন'),
+    el('div', { class: 'lp-video-frame' }, el('iframe', { src: v.embed, title: 'পণ্যের ভিডিও', loading: 'lazy', allowfullscreen: 'true',
+      allow: 'fullscreen; picture-in-picture; encrypted-media', referrerpolicy: 'strict-origin-when-cross-origin' })));
+}
+
+/* ---------- customer reviews: written lines + screenshots ---------- */
+function reviewBox(reviews, photos) {
+  const list = Array.isArray(reviews) ? reviews : [], shots = Array.isArray(photos) ? photos : [];
+  if (!list.length && !shots.length) return null;
+  const stars = n => el('span', { class: 'lp-stars', role: 'img', 'aria-label': n + ' স্টার' }, '★'.repeat(n) + '☆'.repeat(5 - n));
+  return el('section', { class: 'lp-reviews' }, el('h2', {}, 'কাস্টমারদের মতামত'),
+    list.map(r => el('blockquote', { class: 'lp-review' }, Number(r.stars) >= 1 && Number(r.stars) <= 5 ? stars(Number(r.stars)) : null,
+      el('p', {}, r.text), el('footer', {}, '— ' + r.name))),
+    shots.length ? el('div', { class: 'lp-shots' }, shots.map((s, i) => el('a', { href: url(s), target: '_blank', rel: 'noopener', 'aria-label': 'কাস্টমারের মেসেজ ' + (i + 1) + ' বড় করে দেখুন' },
+      el('img', { src: url(s), alt: 'কাস্টমারের মেসেজ ' + (i + 1), loading: 'lazy' }))) ) : null);
 }
 
 /* ---------- offer countdown ---------- */
@@ -198,6 +223,8 @@ function show(lp, info) {
           hasOffer ? el('span', { class: 's-off' }, percent ? bn(percent) + '% ছাড়' : 'অফার') : null),
         el('p', { class: p.in_stock ? 's-in' : 's-out' }, p.in_stock ? 'স্টকে আছে' : 'স্টক শেষ'), timer),
       lp.benefits.length ? el('ul', { class: 'lp-benefits' }, lp.benefits.map(b => el('li', {}, b))) : null,
+      videoBox(lp),
+      reviewBox(lp.reviews, lp.review_photos),
       orderCard,
       p.description ? el('section', { class: 'lp-text' }, el('h2', {}, 'পণ্যের বিবরণ'), el('p', { class: 's-pre' }, p.description)) : null,
       C.canOrder(info) ? el('ul', { class: 's-perks' }, el('li', {}, el('strong', {}, 'ক্যাশ অন ডেলিভারি'), 'পণ্য হাতে পেয়ে টাকা দিন'),
