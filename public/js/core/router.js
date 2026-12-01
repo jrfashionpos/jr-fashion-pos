@@ -1,6 +1,6 @@
 /*
 FILE: public/js/core/router.js
-PURPOSE: The 19-item main menu (single source of truth) + nav builder + mobile drawer controller.
+PURPOSE: The 20-item main menu (single source of truth) + nav builder + mobile drawer controller.
          Drawer: opens/closes, closes after choosing a page, Esc closes, locks page scroll,
          keeps keyboard focus sane, and hides the closed drawer from screen readers/keyboard.
 STATUS: written (Task 5)
@@ -15,6 +15,7 @@ export const MENU = [
   { key: 'products',   label: 'Products',         href: 'products.html' },
   { key: 'online-products', label: 'Online Products', href: 'online-products.html' },
   { key: 'landing-pages', label: 'Landing Pages', href: 'landing-pages.html' },
+  { key: 'reviews', label: 'Customer Reviews', href: 'reviews.html' },
   { key: 'shop-settings', label: 'Shop Settings', href: 'shop-settings.html' },
   { key: 'categories', label: 'Categories',       href: 'categories.html' },
   { key: 'stock',      label: 'Stock Management', href: 'stock.html' },
