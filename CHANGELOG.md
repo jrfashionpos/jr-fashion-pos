@@ -1,4 +1,11 @@
 # CHANGELOG
+## Landing pages, step 2 (2026-12-01)
+- Existing project: run `supabase/updates/026_landing_extras.sql`, then `027_landing_video_upload.sql` BEFORE uploading the code (after 025). New project: `JR_POS_SETUP.sql` already contains it.
+- **Copy page** button in the Landing Pages list: same content, new address (`...-copy`), OFF until checked.
+- **Video:** upload from the phone (mp4 / webm / mov, up to 25 MB; run `027_landing_video_upload.sql` first) or paste a YouTube / Facebook link. Shown below the benefits.
+- **Facebook Pixel:** landing pages use the same Pixel as the shop, 2244874232760505 (`js/shop/pixel.js`): PageView, ViewContent, InitiateCheckout, Purchase. No change to `pixel.js` was needed.
+- **Customer reviews:** written reviews (`Name | Comment | Stars`, up to 10) and review screenshots (up to 6), shown on the page above the order form.
+- Tests added in `tests/unit/landing.test.mjs`. Schema version stays 1.20.0.
 ## Landing pages, step 1 (2026-12-01)
 - Existing project: run `supabase/updates/025_landing_pages.sql` BEFORE uploading the code. New project: `JR_POS_SETUP.sql` already contains it.
 - Menu "Landing Pages": choose an online product, choose or upload photos, headline, benefits, button text, page address, optional TikTok Pixel ID, on/off. Copy the link for Facebook / TikTok ads.
@@ -7,7 +14,7 @@
 - Backup now includes `landing_pages` and `landing_orders`; `restore_all()` restores them. Schema version stays 1.20.0 (like updates 020-024).
 - Tests: `tests/unit/landing.test.mjs`; router and backup tests updated for the new menu item and tables.
 ## Meta Pixel on the online shop (2026-11-30)
-- No new SQL. Pixel 1473976929545429 (`js/shop/pixel.js`): PageView, Search, ViewContent, AddToCart, InitiateCheckout, Purchase (when a cash-on-delivery order is placed), Contact. POS pages are not tracked.
+- No new SQL. Pixel 2244874232760505 (`js/shop/pixel.js`): PageView, Search, ViewContent, AddToCart, InitiateCheckout, Purchase (when a cash-on-delivery order is placed), Contact. POS pages are not tracked.
 ## Offer slider + discount percent (2026-11-29)
 - No new SQL. Offers now come only from products: slider with discount %, tap opens the product. The manual offer banner is removed.
 ## Offers (2026-11-28)
