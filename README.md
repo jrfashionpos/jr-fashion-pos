@@ -32,3 +32,6 @@ Rules that never change: product photos exist only for the online shop (menu "On
 ## Task 24 — Dashboard & Reports
 
 Dashboard and Reports are now implemented with live Supabase data (local tests pass). For an existing project, confirm the Task 23 Expense update (`supabase/updates/009_expenses_management.sql`) has been applied, then run the updated `supabase/updates/007_reports_views.sql` to install the report views. Reports work from the underlying tables/views and provide date filters and PDF print/export. Live database verification remains part of the final launch checklist.
+
+## Landing pages (marketing)
+Admin menu **Landing Pages**: pick an online product, choose photos, write a headline and benefits, turn the page ON and copy its link (`/lp.html?s=<address>`) into a Facebook / TikTok ad. Customers order on that page (cash on delivery); the order appears in Online Orders and the list shows orders per page. Existing project: run `supabase/updates/025_landing_pages.sql` first. Details: `docs/LANDING_PAGES.md`.

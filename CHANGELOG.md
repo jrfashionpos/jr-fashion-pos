@@ -1,4 +1,11 @@
 # CHANGELOG
+## Landing pages, step 1 (2026-12-01)
+- Existing project: run `supabase/updates/025_landing_pages.sql` BEFORE uploading the code. New project: `JR_POS_SETUP.sql` already contains it.
+- Menu "Landing Pages": choose an online product, choose or upload photos, headline, benefits, button text, page address, optional TikTok Pixel ID, on/off. Copy the link for Facebook / TikTok ads.
+- Customer page `/lp.html?s=<page-address>`: swipe photos, price + offer % + offer countdown, benefits, order form on the same page (cash on delivery), sticky order button. Orders use the normal `place_order()` through `place_landing_order()`, so price, stock, delivery charge and limits are the same as the shop; they appear in Online Orders.
+- List shows orders and sales per landing page (cancelled / returned orders are not counted). Facebook Pixel events as in the shop (ViewContent, InitiateCheckout, Purchase); TikTok events only when the page has a TikTok Pixel ID.
+- Backup now includes `landing_pages` and `landing_orders`; `restore_all()` restores them. Schema version stays 1.20.0 (like updates 020-024).
+- Tests: `tests/unit/landing.test.mjs`; router and backup tests updated for the new menu item and tables.
 ## Meta Pixel on the online shop (2026-11-30)
 - No new SQL. Pixel 1473976929545429 (`js/shop/pixel.js`): PageView, Search, ViewContent, AddToCart, InitiateCheckout, Purchase (when a cash-on-delivery order is placed), Contact. POS pages are not tracked.
 ## Offer slider + discount percent (2026-11-29)
