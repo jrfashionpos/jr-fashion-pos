@@ -4,10 +4,10 @@ import { MENU } from '../../public/js/core/router.js';
 import { formatBDT, formatDateTime, formatDate, timeAgo } from '../../public/js/core/format.js';
 let fail = 0; const t = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++; };
 
-const order = ['Dashboard','POS / New Sale','Sales','Online Orders','Products','Online Products','Landing Pages','Shop Settings','Categories','Stock Management','Purchases','Customers','Suppliers','Due Management','Returns','Expenses','Reports','Backup & Restore','Settings'];
-t('menu has the 19 items in order', JSON.stringify(MENU.map(m => m.label)) === JSON.stringify(order));
-t('menu keys unique', new Set(MENU.map(m => m.key)).size === 19);
-t('menu hrefs unique', new Set(MENU.map(m => m.href)).size === 19);
+const order = ['Dashboard','POS / New Sale','Sales','Online Orders','Products','Online Products','Landing Pages','Customer Reviews','Shop Settings','Categories','Stock Management','Purchases','Customers','Suppliers','Due Management','Returns','Expenses','Reports','Backup & Restore','Settings'];
+t('menu has the 20 items in order', JSON.stringify(MENU.map(m => m.label)) === JSON.stringify(order));
+t('menu keys unique', new Set(MENU.map(m => m.key)).size === 20);
+t('menu hrefs unique', new Set(MENU.map(m => m.href)).size === 20);
 for (const m of MENU) {
   const p = `public/pages/${m.href}`;
   t(`page exists: ${m.href}`, existsSync(p));
