@@ -1,13 +1,11 @@
 /*
 FILE: public/js/modules/landing-logic.js
 PURPOSE: Pure rules of the Landing Pages feature: page address (slug), benefit lines, photo choice, row to save,
-         link, offer countdown, the order sent from a landing page, video link, customer reviews and page copy.
+         link, offer countdown, the order sent from a landing page, video, the reviews on/off switch and page copy.
          The database checks the same rules again (025_landing_pages.sql, 026_landing_extras.sql). Unit-tested (tests/unit/landing.test.mjs).
 */
 export const MAX_PHOTOS = 8;
 export const MAX_BENEFITS = 8;
-export const MAX_REVIEWS = 10;
-export const MAX_REVIEW_PHOTOS = 6;
 export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 export const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 export const DEFAULT_BUTTON = 'এখনই অর্ডার করুন';
@@ -35,7 +33,7 @@ export function formFrom(row) {
   const r = row || {};
   return { headline: r.headline || '', subheadline: r.subheadline || '', benefits_text: (r.benefits || []).join('\n'),
     photos: [...(r.photos || [])], button_text: r.button_text || '', tiktok_pixel: r.tiktok_pixel || '',
-    video_url: r.video_url || '', video_path: r.video_path || '', reviews_text: reviewsToText(r.reviews), review_photos: [...(r.review_photos || [])],
+    video_url: r.video_url || '', video_path: r.video_path || '', show_reviews: r.show_reviews !== false && (r.show_reviews === true || !r.id),
     slug: r.slug || '', is_active: !!r.is_active };
 }
 
@@ -50,8 +48,6 @@ export function buildRow(productId, form) {
   const slug = String(form.slug || '').trim().toLowerCase();
   const video = String(form.video_url || '').trim();
   const videoPath = String(form.video_path || '').trim();
-  const reviewPhotos = form.review_photos || [];
-  const rv = parseReviews(form.reviews_text);
   if (!productId) errors.push('Choose a product.');
   if (!headline) errors.push('Headline: write a short headline.');
   else if (headline.length > 120) errors.push('Headline: use at most 120 characters.');
@@ -64,13 +60,11 @@ export function buildRow(productId, form) {
   if (form.photos.length > MAX_PHOTOS) errors.push(`Use at most ${MAX_PHOTOS} photos.`);
   if (video && (video.length > 300 || !parseVideo(video))) errors.push('Video link: paste a YouTube or Facebook video link that starts with https://, or leave it empty.');
   if (videoPath && !isVideoPath(videoPath)) errors.push('Uploaded video: not valid. Remove it and upload again.');
-  errors.push(...rv.errors);
-  if (reviewPhotos.length > MAX_REVIEW_PHOTOS) errors.push(`Use at most ${MAX_REVIEW_PHOTOS} review screenshots.`);
   if (form.is_active && !form.photos.length) errors.push('Choose at least one photo before turning the page on.');
   if (errors.length) return { ok: false, errors };
   return { ok: true, row: { product_id: productId, slug, headline, subheadline: subheadline || null, benefits,
     photos: form.photos, button_text: button || null, tiktok_pixel: pixel || null, is_active: !!form.is_active,
-    video_url: video || null, video_path: videoPath || null, reviews: rv.list, review_photos: reviewPhotos } };
+    video_url: video || null, video_path: videoPath || null, show_reviews: !!form.show_reviews } };
 }
 
 /** the address to share in ads: https://shop.pages.dev/lp.html?s=red-panjabi */
@@ -122,25 +116,6 @@ export function parseVideo(text) {
   }
   return null;
 }
-
-/* ---------- customer reviews: one per line, "Name | Comment | 5" (stars are optional) ---------- */
-const bnDigits = t => String(t).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-export function parseReviews(text) {
-  const list = [], errors = [];
-  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((line, i) => {
-    const parts = line.split('|').map(x => x.replace(/\s+/g, ' ').trim());
-    const [name, comment, stars] = parts, at = `Review line ${i + 1}: `;
-    if (parts.length < 2 || parts.length > 3 || !name || !comment) { errors.push(at + 'write it as  Name | Comment  (stars are optional: Name | Comment | 5).'); return; }
-    if (name.length > 60) { errors.push(at + 'name is longer than 60 characters.'); return; }
-    if (comment.length > 300) { errors.push(at + 'comment is longer than 300 characters.'); return; }
-    const n = stars ? bnDigits(stars) : '';
-    if (stars && !/^[1-5]$/.test(n)) { errors.push(at + 'stars must be a number from 1 to 5.'); return; }
-    list.push(n ? { name, text: comment, stars: Number(n) } : { name, text: comment });
-  });
-  if (list.length > MAX_REVIEWS) errors.push(`Use at most ${MAX_REVIEWS} written reviews.`);
-  return { list, errors };
-}
-export const reviewsToText = list => (Array.isArray(list) ? list : []).map(r => [r.name, r.text, r.stars].filter(v => v !== undefined && v !== null && v !== '').join(' | ')).join('\n');
 
 /* ---------- copy a page: same content, new address, switched off until the owner checks it ---------- */
 export const copySlug = slug => String(slug || '').slice(0, 55).replace(/-+$/, '') + '-copy';

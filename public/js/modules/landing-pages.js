@@ -2,11 +2,12 @@
 FILE: public/js/modules/landing-pages.js
 PURPOSE: Landing Pages page (admin). List of pages with orders per page, and the editor: choose an online product,
          choose / upload photos, headline, benefits, video link, customer reviews, TikTok Pixel, page address, on/off,
-         upload a video from the phone, copy the page, copy the link for ads.
+         upload a video from the phone, reviews on/off, copy the page, copy the link for ads.
          Customers see the page at /lp.html?s=<address> (public/lp.html). Table: landing_pages (025_landing_pages.sql).
 */
 import { boot } from '../core/app.js';
 import { getConfig } from '../core/config.js';
+import { uploadVideo, removeVideoFile } from '../core/video-upload.js';
 import { request } from '../core/supabase-client.js';
 import { getAccessToken } from '../core/auth.js';
 import { el, toast, confirmDialog } from '../core/ui.js';
@@ -14,46 +15,16 @@ import { formatBDT } from '../core/format.js';
 import { urlOf, uploadPhoto } from '../core/photo-upload.js';
 import * as L from './landing-logic.js';
 
+const uuid = () => crypto.randomUUID ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const get = async path => request(path, { token: await getAccessToken() });
 const send = async (path, method, body) => request(path, { method, body, token: await getAccessToken(), headers: { Prefer: 'return=representation' } });
 const empty = (title, text) => el('div', { class: 'empty' }, el('strong', {}, title), text);
 const loadError = r => empty('Could not load', r.networkError ? 'Cannot reach the server.'
-  : (r.status === 404 || /landing_pages|landing_stats|video_url|video_path|reviews/.test((r.data && r.data.message) || ''))
-    ? 'Run supabase/updates/025, 026 and 027 (landing pages, extras, video upload) in Supabase, then reload.' : r.error);
-/* ---------- video files (bucket "landing-videos"; 027_landing_video_upload.sql) ---------- */
-const uuid = () => crypto.randomUUID ? crypto.randomUUID()
-  : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
-async function storageHeaders() {
-  const token = await getAccessToken();
-  return { apikey: getConfig().key, Authorization: 'Bearer ' + token };
-}
-async function uploadVideo(path, file, onProgress) {
-  const cfg = getConfig(), headers = await storageHeaders();
-  return new Promise((resolve, reject) => {
-    const x = new XMLHttpRequest();
-    x.open('POST', String(cfg.url).replace(/\/+$/, '') + '/storage/v1/object/landing-videos/' + path);
-    Object.entries(headers).forEach(([k, v]) => x.setRequestHeader(k, v));
-    x.setRequestHeader('Content-Type', file.type); x.setRequestHeader('cache-control', 'max-age=31536000');
-    x.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
-    x.onerror = () => reject(new Error('Cannot reach the server.'));
-    x.onload = () => {
-      if (x.status >= 200 && x.status < 300) { resolve(path); return; }
-      let m = ''; try { m = JSON.parse(x.responseText).message || ''; } catch { m = ''; }
-      reject(new Error(/exceeded|too large|size/i.test(m) ? 'The server refused this size. Try a shorter video.' : /bucket/i.test(m) ? 'Run supabase/updates/027_landing_video_upload.sql first.' : m || 'Upload failed (' + x.status + ').'));
-    };
-    x.send(file);
-  });
-}
-/** delete a video file, but only when no landing page uses it any more (copies share the file) */
-async function removeVideoFile(path) {
-  try {
-    if (!L.isVideoPath(path)) return;
-    const used = await get('/rest/v1/landing_pages?select=id&video_path=eq.' + path + '&limit=1');
-    if (!used.ok || used.data.length) return;
-    await fetch(String(getConfig().url).replace(/\/+$/, '') + '/storage/v1/object/landing-videos/' + path, { method: 'DELETE', headers: await storageHeaders() });
-  } catch { /* a leftover file is harmless */ }
-}
+  : (r.status === 404 || /landing_pages|landing_stats|video_url|video_path|show_reviews/.test((r.data && r.data.message) || ''))
+    ? 'Run supabase/updates/025, 026, 027 and 028 in Supabase, then reload.' : r.error);
 const pageUrl = slug => L.landingUrl(location.origin, slug);
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Link copied.', 'ok'); } catch { window.prompt('Copy this link:', text); }
@@ -67,7 +38,7 @@ async function showList(page) {
   const list = el('div', {});
   page.append(list);
   const [r, s] = await Promise.all([
-    get('/rest/v1/landing_pages?select=id,slug,headline,photos,is_active,products(name,product_code)&order=updated_at.desc&limit=200'),
+    get('/rest/v1/landing_pages?select=id,slug,headline,photos,is_active,show_reviews,video_url,video_path,products(name,product_code)&order=updated_at.desc&limit=200'),
     request('/rest/v1/rpc/landing_stats', { method: 'POST', body: {}, token: await getAccessToken() })]);
   if (!r.ok) { list.replaceChildren(loadError(r)); return; }
   if (!r.data.length) { list.replaceChildren(empty('No landing pages yet', 'Press "+ New landing page" to make the first one.')); return; }
@@ -77,7 +48,10 @@ async function showList(page) {
     return el('div', { class: 'card', style: 'margin-bottom:var(--s3)' },
       el('div', { class: 'lp-row' }, x.photos[0] ? el('img', { class: 'lp-thumb', src: urlOf(x.photos[0]), alt: '' }) : el('span', { class: 'lp-thumb' }),
         el('div', { class: 'lp-main' }, el('strong', {}, x.headline), el('div', { class: 'muted' }, (x.products && x.products.name) || 'Product removed'),
+          el('div', { class: 'muted' }, 'Address: ' + x.slug),
           el('div', {}, el('span', { class: 'badge ' + (x.is_active ? 'badge-ok' : 'badge-warn') }, x.is_active ? 'On' : 'Draft'), ' ',
+            el('span', { class: 'badge ' + (x.show_reviews ? 'badge-ok' : 'badge-warn') }, x.show_reviews ? 'With reviews (রিভিউ সহ)' : 'No reviews (রিভিউ ছাড়া)'), ' ',
+            x.video_url || x.video_path ? el('span', { class: 'badge badge-ok' }, 'Video') : null, ' ',
             el('span', { class: 'muted' }, st ? `${st.orders} order${Number(st.orders) === 1 ? '' : 's'} · ${formatBDT(st.revenue)}` : 'No orders yet')))),
       el('div', { class: 'btn-row' }, el('a', { class: 'btn btn-sm', href: './landing-pages.html?id=' + x.id }, 'Edit'),
         el('a', { class: 'btn btn-sm', href: './landing-pages.html?copy=' + x.id }, 'Copy page'),
@@ -197,36 +171,12 @@ function startEditor(page, saved, online, template) {
     videoView, field('Upload a video', videoFile), videoStatus, field('Or paste a video link', video), videoNote));
   drawVideo();
 
-  /* customer reviews: written lines + screenshots */
-  const reviews = el('textarea', { class: 'input', rows: 6, maxlength: 4000, placeholder: 'One review per line: Name | Comment | Stars (optional)\nরহিম | কাপড় খুব ভালো, সাইজ ঠিক আছে | 5\nকরিম | দ্রুত ডেলিভারি পেয়েছি' });
-  reviews.value = form.reviews_text; reviews.addEventListener('input', () => { form.reviews_text = reviews.value; changed(); });
-  const shots = el('div', { class: 'lp-photo-grid' }), shotStatus = el('p', { class: 'muted', role: 'status' }, '');
-  const shotFile = el('input', { class: 'input', type: 'file', accept: 'image/*', id: 'lpShot' });
-  let shotBusy = false;
-  function drawShots() {
-    shots.replaceChildren(...form.review_photos.map((path, i) => el('button', { class: 'lp-pick', type: 'button', 'aria-pressed': 'true', 'aria-label': 'Screenshot ' + (i + 1) + '. Tap to remove.',
-      onclick: () => { form.review_photos = form.review_photos.filter(x => x !== path); changed(); drawShots(); } },
-      el('img', { src: urlOf(path), alt: '' }), el('span', { class: 'lp-no' }, '✕'))));
-    shotFile.disabled = shotBusy || form.review_photos.length >= L.MAX_REVIEW_PHOTOS;
-  }
-  shotFile.addEventListener('change', async () => {
-    const chosen = shotFile.files && shotFile.files[0]; shotFile.value = '';
-    if (!chosen) return;
-    if (form.review_photos.length >= L.MAX_REVIEW_PHOTOS) { toast('Maximum ' + L.MAX_REVIEW_PHOTOS + ' screenshots.', 'error'); return; }
-    if (chosen.type && !chosen.type.startsWith('image/')) { toast('Please select an image file.', 'error'); return; }
-    shotBusy = true; drawShots(); shotStatus.textContent = 'Preparing and uploading screenshot...';
-    try {
-      const path = await uploadPhoto(productId, chosen);
-      form.review_photos = [...form.review_photos, path]; changed();
-      shotStatus.textContent = 'Screenshot added. Press Save to keep it.';
-    } catch (e) { shotStatus.textContent = 'Upload failed: ' + (e && e.message ? e.message : 'could not upload'); toast(shotStatus.textContent, 'error'); }
-    finally { shotBusy = false; drawShots(); }
-  });
-  page.append(card('Customer reviews (optional)', el('p', { class: 'muted' }, 'Write one review per line like this:  Name | Comment | Stars. Stars (1 to 5) are optional. Up to ' + L.MAX_REVIEWS + ' reviews. Use only real reviews from your customers.'),
-    field('Written reviews', reviews),
-    el('p', { class: 'muted' }, 'You can also add screenshots of real customer messages (WhatsApp / Messenger). Up to ' + L.MAX_REVIEW_PHOTOS + '. Hide phone numbers and profile photos before uploading. Tap a screenshot to remove it.'),
-    shots, field('Add a screenshot', shotFile), shotStatus));
-  drawShots();
+  /* customer reviews: on / off (the reviews themselves are kept in the Customer Reviews menu) */
+  const reviewsOn = el('input', { type: 'checkbox', id: 'lpReviews' }); reviewsOn.checked = form.show_reviews;
+  reviewsOn.addEventListener('change', () => { form.show_reviews = reviewsOn.checked; changed(); });
+  page.append(card('Customer reviews', el('label', { class: 'btn-row', for: 'lpReviews', style: 'align-items:center' }, reviewsOn, el('span', {}, 'Show customer reviews on this page (রিভিউ সহ)')),
+    el('p', { class: 'muted' }, 'Untick it for a page WITHOUT reviews (রিভিউ ছাড়া). The reviews, names, Facebook links and screenshots are written once, in the menu '),
+    el('a', { class: 'btn btn-sm', href: './reviews.html' }, 'Customer Reviews')));
 
   /* page address, pixel, on/off */
   const slug = el('input', { class: 'input', maxlength: 60, autocapitalize: 'none', autocomplete: 'off', placeholder: 'red-panjabi' });
