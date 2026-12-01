@@ -2562,7 +2562,7 @@ create or replace function public.restore_all(p jsonb, p_dry_run boolean default
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   tbls text[] := array[
-    'categories','products','online_products','online_shop','online_orders','online_order_items','product_barcode_history','stock_movements',
+    'categories','products','online_products','landing_pages','online_shop','online_orders','online_order_items','landing_orders','product_barcode_history','stock_movements',
     'customers','customer_ledger','suppliers','supplier_ledger',
     'sales','sale_items','sale_payments','purchases','purchase_items','purchase_payments',
     'returns','return_items','expense_categories','expenses','due_payments',
@@ -3466,3 +3466,221 @@ before insert or update on public.courier_settlements
 for each row
 execute function public.normalize_settlement_text();
 
+
+-- ---------------------------------------------------------------------
+-- 25. LANDING PAGES (same as updates/025_landing_pages.sql): one marketing page per online product,
+--     shop_landing() for customers, place_landing_order() (uses place_order()), landing_stats() for the owner.
+-- ---------------------------------------------------------------------
+create or replace function public._lp_benefits_ok(b text[])
+returns boolean language sql immutable as $$
+  select coalesce(bool_and(char_length(btrim(x)) between 1 and 100), true) from unnest(b) as x;
+$$;
+
+create table if not exists public.landing_pages (
+  id           uuid primary key default gen_random_uuid(),
+  product_id   uuid not null references public.products (id) on delete cascade,
+  slug         text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) between 3 and 60),
+  headline     text not null check (char_length(btrim(headline)) between 1 and 120),
+  subheadline  text check (subheadline is null or char_length(subheadline) <= 200),
+  benefits     text[] not null default '{}' check (cardinality(benefits) <= 8 and public._lp_benefits_ok(benefits)),
+  photos       text[] not null default '{}' check (cardinality(photos) <= 8),   -- paths in the "product-photos" bucket; first = main
+  button_text  text check (button_text is null or char_length(button_text) <= 30),
+  tiktok_pixel text check (tiktok_pixel is null or tiktok_pixel ~ '^[A-Za-z0-9]{8,40}$'),
+  is_active    boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  constraint landing_ready check (not is_active or cardinality(photos) > 0)
+);
+create index if not exists landing_pages_product_idx on public.landing_pages (product_id);
+drop trigger if exists trg_landing_pages_updated on public.landing_pages;
+create trigger trg_landing_pages_updated before update on public.landing_pages
+  for each row execute function public.set_updated_at();
+
+-- which landing page an online order came from
+create table if not exists public.landing_orders (
+  id         uuid primary key default gen_random_uuid(),
+  order_no   bigint not null unique,
+  landing_id uuid references public.landing_pages (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['landing_pages','landing_orders'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists owner_all on public.%I', t);
+    execute format('create policy owner_all on public.%I for all to authenticated
+                      using (public.is_owner()) with check (public.is_owner())', t);
+    execute format('revoke all on public.%I from anon', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+  end loop;
+end $$;
+
+-- What a customer sees on a landing page. Same safe fields as the shop: never cost, stock quantity, sales or customers.
+-- A draft page (or a closed shop) is visible to the signed-in owner only, for preview.
+create or replace function public.shop_landing(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'slug', l.slug, 'active', l.is_active, 'headline', l.headline, 'subheadline', l.subheadline,
+    'benefits', to_jsonb(l.benefits), 'photos', to_jsonb(l.photos), 'button_text', l.button_text,
+    'tiktok_pixel', l.tiktok_pixel,
+    'product', jsonb_build_object(
+      'id', i.id, 'name', i.name, 'price', i.price, 'old_price', p.selling_price, 'category', i.category,
+      'size_type', i.size_type, 'sizes', to_jsonb(i.sizes), 'description', i.description, 'in_stock', i.in_stock,
+      'ends', case when i.price < p.selling_price then o.offer_ends end))
+  from public.landing_pages l
+  join public._shop_items() i on i.id = l.product_id
+  join public.products p on p.id = l.product_id
+  join public.online_products o on o.product_id = l.product_id
+  where l.slug = lower(btrim(coalesce(p_slug, ''))) and (l.is_active or public.is_owner());
+$$;
+
+-- Order from a landing page = the normal place_order() plus a note of which page it came from.
+create or replace function public.place_landing_order(p jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_res jsonb;
+begin
+  if p is null or jsonb_typeof(p) <> 'object' then
+    raise exception 'অর্ডারটি পাঠানো যায়নি। পেজটি আবার খুলুন।';
+  end if;
+  select l.id into v_id from public.landing_pages l
+    where l.slug = lower(btrim(coalesce(p->>'landing', ''))) and l.is_active;
+  if v_id is null then raise exception 'এই অফারটি এখন চালু নেই।'; end if;
+  v_res := public.place_order(p - 'landing');
+  insert into public.landing_orders (order_no, landing_id) values ((v_res->>'order_no')::bigint, v_id)
+    on conflict (order_no) do nothing;
+  return v_res;
+end;
+$$;
+
+-- Owner only: orders and sales per landing page (cancelled and returned orders are not counted).
+create or replace function public.landing_stats()
+returns table (landing_id uuid, orders bigint, revenue numeric)
+language sql stable security definer set search_path = public as $$
+  select lo.landing_id, count(*), coalesce(sum(o.total), 0)
+  from public.landing_orders lo
+  join public.online_orders o on o.order_no = lo.order_no
+  where public.is_owner() and lo.landing_id is not null and o.status not in ('cancelled', 'returned')
+  group by lo.landing_id;
+$$;
+
+revoke all on function public.shop_landing(text)         from public;
+revoke all on function public.place_landing_order(jsonb) from public;
+revoke all on function public.landing_stats()            from public, anon;
+grant execute on function public.shop_landing(text)         to anon, authenticated;
+grant execute on function public.place_landing_order(jsonb) to anon, authenticated;
+grant execute on function public.landing_stats()            to authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- 26. LANDING PAGE EXTRAS (same as updates/026_landing_extras.sql): video link, written reviews, review screenshots.
+-- ---------------------------------------------------------------------
+alter table public.landing_pages
+  add column if not exists video_url    text,
+  add column if not exists reviews      jsonb  not null default '[]'::jsonb,
+  add column if not exists review_photos text[] not null default '{}';
+
+-- reviews = [{"name": "...", "text": "...", "stars": 1-5 (optional)}], at most 10
+create or replace function public._lp_reviews_ok(r jsonb)
+returns boolean language sql immutable as $fn$
+  select case
+    when jsonb_typeof(r) <> 'array' then false
+    when jsonb_array_length(r) > 10 then false
+    else coalesce((select bool_and(
+        jsonb_typeof(x) = 'object'
+        and jsonb_typeof(x->'name') = 'string' and char_length(btrim(x->>'name')) between 1 and 60
+        and jsonb_typeof(x->'text') = 'string' and char_length(btrim(x->>'text')) between 1 and 300
+        and (not (x ? 'stars') or (jsonb_typeof(x->'stars') = 'number' and (x->>'stars') ~ '^[1-5]$')))
+      from jsonb_array_elements(r) as x), true)
+  end;
+$fn$;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'landing_video_ok' and conrelid = 'public.landing_pages'::regclass) then
+    alter table public.landing_pages add constraint landing_video_ok
+      check (video_url is null or (char_length(video_url) <= 300
+             and video_url ~* '^https://((www|m|web)\.)?(youtube\.com|youtu\.be|facebook\.com|fb\.watch)/'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'landing_reviews_ok' and conrelid = 'public.landing_pages'::regclass) then
+    alter table public.landing_pages add constraint landing_reviews_ok check (public._lp_reviews_ok(reviews));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'landing_review_photos_ok' and conrelid = 'public.landing_pages'::regclass) then
+    alter table public.landing_pages add constraint landing_review_photos_ok check (cardinality(review_photos) <= 6);
+  end if;
+end $$;
+
+-- Same function as 025, with three more fields for customers: video link, written reviews, review screenshots.
+create or replace function public.shop_landing(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $fn$
+  select jsonb_build_object(
+    'slug', l.slug, 'active', l.is_active, 'headline', l.headline, 'subheadline', l.subheadline,
+    'benefits', to_jsonb(l.benefits), 'photos', to_jsonb(l.photos), 'button_text', l.button_text,
+    'tiktok_pixel', l.tiktok_pixel,
+    'video_url', l.video_url, 'reviews', l.reviews, 'review_photos', to_jsonb(l.review_photos),
+    'product', jsonb_build_object(
+      'id', i.id, 'name', i.name, 'price', i.price, 'old_price', p.selling_price, 'category', i.category,
+      'size_type', i.size_type, 'sizes', to_jsonb(i.sizes), 'description', i.description, 'in_stock', i.in_stock,
+      'ends', case when i.price < p.selling_price then o.offer_ends end))
+  from public.landing_pages l
+  join public._shop_items() i on i.id = l.product_id
+  join public.products p on p.id = l.product_id
+  join public.online_products o on o.product_id = l.product_id
+  where l.slug = lower(btrim(coalesce(p_slug, ''))) and (l.is_active or public.is_owner());
+$fn$;
+
+revoke all on function public.shop_landing(text) from public;
+grant execute on function public.shop_landing(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 27. LANDING PAGE VIDEO UPLOAD (same as updates/027_landing_video_upload.sql): video file in the "landing-videos" bucket.
+-- ---------------------------------------------------------------------
+alter table public.landing_pages add column if not exists video_path text;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'landing_video_path_ok' and conrelid = 'public.landing_pages'::regclass) then
+    alter table public.landing_pages add constraint landing_video_path_ok
+      check (video_path is null or video_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm|mov)$');
+  end if;
+end $$;
+
+-- Landing page videos: anyone may WATCH a video by its address; only the owner may add or delete. Up to 25 MB each.
+do $$
+begin
+  if to_regclass('storage.buckets') is null then
+    raise notice 'No Supabase storage here: video bucket skipped';
+    return;
+  end if;
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('landing-videos', 'landing-videos', true, 26214400, array['video/mp4', 'video/webm', 'video/quicktime'])
+  on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+  drop policy if exists landing_videos_owner on storage.objects;
+  create policy landing_videos_owner on storage.objects for all to authenticated
+    using (bucket_id = 'landing-videos' and public.is_owner())
+    with check (bucket_id = 'landing-videos' and public.is_owner());
+end $$;
+
+-- Same function as 026, with the uploaded video path added.
+create or replace function public.shop_landing(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $fn$
+  select jsonb_build_object(
+    'slug', l.slug, 'active', l.is_active, 'headline', l.headline, 'subheadline', l.subheadline,
+    'benefits', to_jsonb(l.benefits), 'photos', to_jsonb(l.photos), 'button_text', l.button_text,
+    'tiktok_pixel', l.tiktok_pixel,
+    'video_url', l.video_url, 'video_path', l.video_path, 'reviews', l.reviews, 'review_photos', to_jsonb(l.review_photos),
+    'product', jsonb_build_object(
+      'id', i.id, 'name', i.name, 'price', i.price, 'old_price', p.selling_price, 'category', i.category,
+      'size_type', i.size_type, 'sizes', to_jsonb(i.sizes), 'description', i.description, 'in_stock', i.in_stock,
+      'ends', case when i.price < p.selling_price then o.offer_ends end))
+  from public.landing_pages l
+  join public._shop_items() i on i.id = l.product_id
+  join public.products p on p.id = l.product_id
+  join public.online_products o on o.product_id = l.product_id
+  where l.slug = lower(btrim(coalesce(p_slug, ''))) and (l.is_active or public.is_owner());
+$fn$;
+
+revoke all on function public.shop_landing(text) from public;
+grant execute on function public.shop_landing(text) to anon, authenticated;
