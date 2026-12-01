@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Landing Pages - JR FASHION POS</title>
+<!--
+FILE: public/pages/landing-pages.html
+PURPOSE: Make a marketing landing page for any online product: choose the product, photos, headline, benefits;
+         copy the link for Facebook / TikTok ads. Customers order on the page (public/lp.html).
+LOGIC: ../js/modules/landing-pages.js (calls boot('landing-pages') for sign-in + menu)
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  .lp-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
+  .lp-pick { position: relative; padding: 0; border: 3px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); cursor: pointer; }
+  .lp-pick img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .lp-pick[aria-pressed="true"] { border-color: var(--brand); }
+  .lp-pick .lp-no { position: absolute; top: 4px; left: 4px; min-width: 24px; height: 24px; border-radius: 12px; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .lp-row { display: flex; gap: var(--s3); align-items: center; width: 100%; text-align: left; font: inherit; color: var(--text); margin-bottom: var(--s2); }
+  .lp-thumb { width: 56px; height: 56px; flex: 0 0 56px; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
+  .lp-main { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  .lp-link { word-break: break-all; padding: var(--s2); background: var(--surface-2); border-radius: var(--radius-sm); }
+  textarea.input { min-height: 96px; }
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="icon" href="/assets/icon-192.png">
+<script src="/js/pwa.js"></script>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="page">
+    <div class="page-header"><h1>Landing Pages</h1></div>
+    <p class="muted">Loading…</p>
+  </div></main>
+</div>
+<script type="module" src="../js/modules/landing-pages.js"></script>
+</body>
+</html>
