@@ -1,11 +1,10 @@
 # CHANGELOG
-## Landing pages, step 2 (2026-12-01)
-- Existing project: run `supabase/updates/026_landing_extras.sql`, then `027_landing_video_upload.sql` BEFORE uploading the code (after 025). New project: `JR_POS_SETUP.sql` already contains it.
-- **Copy page** button in the Landing Pages list: same content, new address (`...-copy`), OFF until checked.
-- **Video:** upload from the phone (mp4 / webm / mov, up to 25 MB; run `027_landing_video_upload.sql` first) or paste a YouTube / Facebook link. Shown below the benefits.
+## Landing pages step 2 + Customer Reviews (2026-12-01)
+- Existing project: run in this order BEFORE uploading the code: `supabase/updates/026_landing_extras.sql`, `027_landing_video_upload.sql`, `028_shop_reviews.sql` (after 025). New project: `JR_POS_SETUP.sql` already contains all of them.
+- **Menu "Customer Reviews" (new):** write reviews once (name, optional Facebook profile link, review, stars, message screenshot) and shop videos (uploaded or YouTube / Facebook link). They show at the end of the online shop home page and on landing pages that have "Show customer reviews" ticked. Hide / show / delete each item.
+- **Landing pages:** "With reviews (রিভিউ সহ)" / "No reviews (রিভিউ ছাড়া)" and "Video" badges in the list, and the page address, so copies are easy to tell apart. **Copy page** button (same content, new address `...-copy`, OFF until checked). Video per page: upload from the phone (mp4 / webm / mov, up to 25 MB) or paste a YouTube / Facebook link.
 - **Facebook Pixel:** landing pages use the same Pixel as the shop, 2244874232760505 (`js/shop/pixel.js`): PageView, ViewContent, InitiateCheckout, Purchase. No change to `pixel.js` was needed.
-- **Customer reviews:** written reviews (`Name | Comment | Stars`, up to 10) and review screenshots (up to 6), shown on the page above the order form.
-- Tests added in `tests/unit/landing.test.mjs`. Schema version stays 1.20.0.
+- Backup now includes `shop_reviews` and `shop_videos`. Menu now has 20 items. Tests: `landing.test.mjs` (video, reviews, copy, SQL checks), router test updated. Schema version stays 1.20.0.
 ## Landing pages, step 1 (2026-12-01)
 - Existing project: run `supabase/updates/025_landing_pages.sql` BEFORE uploading the code. New project: `JR_POS_SETUP.sql` already contains it.
 - Menu "Landing Pages": choose an online product, choose or upload photos, headline, benefits, button text, page address, optional TikTok Pixel ID, on/off. Copy the link for Facebook / TikTok ads.
