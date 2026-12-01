@@ -10,7 +10,7 @@ export const FORMAT_VERSION = '2.0';
 
 /** Order matters: parents before children. Never includes passwords, tokens, PIN or keys (none of these tables hold them). */
 export const BACKUP_TABLES = [
-  'settings', 'categories', 'products', 'online_products', 'online_shop', 'online_orders', 'online_order_items', 'product_barcode_history', 'stock_movements',
+  'settings', 'categories', 'products', 'online_products', 'landing_pages', 'online_shop', 'online_orders', 'online_order_items', 'landing_orders', 'product_barcode_history', 'stock_movements',
   'customers', 'customer_ledger', 'suppliers', 'supplier_ledger',
   'sales', 'sale_items', 'sale_payments', 'purchases', 'purchase_items', 'purchase_payments',
   'returns', 'return_items', 'expense_categories', 'expenses', 'due_payments',
@@ -18,7 +18,7 @@ export const BACKUP_TABLES = [
 ];
 
 export const TABLE_LABEL = {
-  settings: 'Settings', categories: 'Categories', products: 'Products', online_products: 'Online products', online_shop: 'Online shop settings', online_orders: 'Online orders', online_order_items: 'Online order items', product_barcode_history: 'Old barcodes',
+  settings: 'Settings', categories: 'Categories', products: 'Products', online_products: 'Online products', landing_pages: 'Landing pages', landing_orders: 'Landing page orders', online_shop: 'Online shop settings', online_orders: 'Online orders', online_order_items: 'Online order items', product_barcode_history: 'Old barcodes',
   stock_movements: 'Stock movements', customers: 'Customers', customer_ledger: 'Customer ledger',
   suppliers: 'Suppliers', supplier_ledger: 'Supplier ledger', sales: 'Sales', sale_items: 'Sale items',
   sale_payments: 'Sale payments', purchases: 'Purchases', purchase_items: 'Purchase items',
