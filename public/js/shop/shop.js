@@ -1,7 +1,7 @@
 /*
 FILE: public/js/shop/shop.js
 PURPOSE: The customer online shop (public/index.html): home, search, categories, product page with gallery,
-         footer. Reads ONLY through shop_info / shop_products / shop_product; cart and ordering: checkout.js.
+         footer. Reads ONLY through shop_info / shop_products / shop_product / shop_testimonials; cart and ordering: checkout.js.
          All text is put on the page as text (never as HTML).
 */
 import { getConfig } from '../core/config.js';
@@ -14,6 +14,7 @@ import * as C from './cart-logic.js';
 import { getCart, saveCart, showCart, showCheckout, showDone } from './checkout.js';
 import { showTrack } from './track.js';
 import { startPixel, track, cartData } from './pixel.js';
+import { loadTestimonials, reviewsSection, videosSection } from './testimonials.js';
 
 const PAGE = 24;
 const root = document.getElementById('shop');
@@ -157,6 +158,7 @@ async function showHome(route, my) {
   const cats = info.categories || [];
   const saved = home ? await call('shop_layout') : null;   // not available -> default order
   if (my !== seq) return;
+  const trust = home ? el('div', { class: 's-trust' }) : null;      // customer reviews + videos (Customer Reviews menu), end of the home page
   const boxes = Object.fromEntries(S.HOME_SECTIONS.map(key => [key, el('div', {})]));
   const chip = (label, href, on) => el('a', { class: 's-chip', href, 'aria-current': on ? 'true' : false }, label);
   const chips = cats.length ? el('nav', { class: 's-chips', 'aria-label': 'ক্যাটাগরি' }, chip('সব', '#/', !route.category && !route.search),
@@ -171,7 +173,7 @@ async function showHome(route, my) {
   view.replaceChildren(...[
     ...(home ? layout.map(x => boxes[x.key]) : [chips]),     // category and search pages always keep the categories
     el('h1', { class: 's-title s-all' }, route.search ? 'খোঁজার ফলাফল' : route.category || 'সব পণ্য'),
-    grid, more].filter(Boolean));
+    grid, more, trust].filter(Boolean));
   const ready = loadOffers().then(() => { if (my === seq && home && on('offers')) drawOffers(boxes.offers); });
   const active = view.querySelector('.s-chip[aria-current="true"]');
   if (active) active.parentNode.scrollLeft = active.offsetLeft - active.parentNode.offsetLeft - 16;
@@ -194,6 +196,7 @@ async function showHome(route, my) {
     if (on('banner')) fillBanner(boxes.banner, my);
     fillSections(boxes, my);
   });
+  if (home) loadTestimonials(call).then(d => { if (my === seq) trust.replaceChildren(...[videosSection(d.videos), reviewsSection(d.reviews)].filter(Boolean)); });
   await load();
 }
 
