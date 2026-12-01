@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3f37">
+<title>JR FASHION</title>
+<!--
+FILE: public/lp.html
+PURPOSE: Customer landing page for ONE product, made in the admin menu "Landing Pages".
+         Address: /lp.html?s=<page-address>   (the admin copies this link for ads).
+         It does not open the POS. Script: js/shop/landing.js
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/shop.css">
+<link rel="stylesheet" href="/css/landing.css">
+<script type="module">
+  import('/js/shop/landing.js').then(m => m.startLanding());
+</script>
+<link rel="icon" href="/assets/icon-192.png">
+</head>
+<body class="lp">
+<div id="lp"></div>
+<noscript>এই পেজ দেখতে JavaScript চালু করুন।</noscript>
+</body>
+</html>
