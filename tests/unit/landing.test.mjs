@@ -94,7 +94,7 @@ t('028: customers get only visible reviews and videos, no private data', /where 
 t('028: landing page switch + backup restore include the new tables', /show_reviews boolean not null default false/.test(sql4) && /'show_reviews', l\.show_reviews/.test(sql4) && /'shop_reviews','shop_videos'/.test(sql4));
 t('028: setup SQL contains it', /create table if not exists public\.shop_reviews/.test(setupSql) && /function public\.shop_testimonials/.test(setupSql));
 const shopJs = fs.readFileSync(new URL('../../public/js/shop/shop.js', import.meta.url), 'utf8');
-t('shop home and landing pages show the reviews', /loadTestimonials/.test(shopJs) && /reviewsSection/.test(shopJs) && /videosSection/.test(shopJs) && /loadTestimonials/.test(landingJs) && /show_reviews/.test(landingJs));
+t('shop home and landing pages show the reviews', /loadTestimonials/.test(shopJs) && /momentsSection/.test(shopJs) && /videosSection/.test(shopJs) && /loadTestimonials/.test(landingJs) && /show_reviews/.test(landingJs));
 const rvPage = fs.readFileSync(new URL('../../public/js/modules/reviews.js', import.meta.url), 'utf8');
 t('Customer Reviews page boots with its menu key', /boot\('reviews'\)/.test(rvPage));
 console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);
