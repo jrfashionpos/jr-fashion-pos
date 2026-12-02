@@ -1,6 +1,6 @@
 /*
 FILE: public/js/shop/testimonials.js
-PURPOSE: Customer reviews and videos on the customer pages (shop home and landing pages). One place to read them:
+PURPOSE: Customer reviews and videos on the customer pages (shop home: reviews as a card slider; landing pages: list). One place to read them:
          shop_testimonials() (028_shop_reviews.sql), managed in the admin menu "Customer Reviews".
          All text is put on the page as text (never as HTML). A Facebook link is shown only if it is a real facebook.com link.
 */
@@ -33,6 +33,39 @@ export function reviewsSection(reviews) {
       r.screenshot ? el('a', { class: 'lp-shot', href: photo(r.screenshot), target: '_blank', rel: 'noopener', 'aria-label': 'কাস্টমারের মেসেজ বড় করে দেখুন' },
         el('img', { src: photo(r.screenshot), alt: 'কাস্টমারের মেসেজ', loading: 'lazy' })) : null,
       el('footer', {}, '— ', who(r)))));
+}
+
+/** Shop home: the reviews as a row of cards (photo or message screenshot with the customer's name on it; a review with only
+    text becomes a text card). Swipe sideways; it also moves by itself until the customer touches it. */
+export function momentsSection(reviews) {
+  if (!reviews.length) return null;
+  const card = r => {
+    const n = Number(r.stars);
+    const stars = n >= 1 && n <= 5 ? el('span', { class: 'lp-stars', role: 'img', 'aria-label': n + ' স্টার' }, '★'.repeat(n) + '☆'.repeat(5 - n)) : null;
+    const who = isFacebookUrl(r.facebook_url)
+      ? el('a', { href: r.facebook_url, target: '_blank', rel: 'noopener noreferrer nofollow' }, r.name) : el('span', {}, r.name);
+    const chip = el('span', { class: 'rv-chip' }, el('i', { 'aria-hidden': 'true' }), who);
+    if (!r.screenshot) return el('article', { class: 'rv-card rv-text' }, stars, r.text ? el('p', {}, r.text) : null, chip);
+    return el('article', { class: 'rv-card' },
+      el('a', { class: 'rv-pic', href: photo(r.screenshot), target: '_blank', rel: 'noopener', 'aria-label': r.name + ' - বড় করে দেখুন' },
+        el('img', { src: photo(r.screenshot), alt: '', loading: 'lazy', decoding: 'async' })),
+      el('div', { class: 'rv-cap' }, stars, r.text ? el('p', {}, r.text) : null, chip));
+  };
+  const track = el('div', { class: 'rv-track' }, reviews.map(card));
+  const box = el('section', { class: 'rv-moments', 'aria-label': 'কাস্টমারদের মতামত' },
+    el('h2', {}, 'কাস্টমারদের মতামত'), el('p', { class: 'rv-sub' }, 'আমাদের কাস্টমাররা কী বলছেন'), track);
+  let stopped = reviews.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches, visible = false;
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(name => track.addEventListener(name, () => { stopped = true; }, { passive: true }));
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: 0.3 }) : null;
+  if (io) io.observe(box); else visible = true;
+  const timer = setInterval(() => {
+    if (!box.isConnected) { clearInterval(timer); if (io) io.disconnect(); return; }
+    if (stopped || !visible || document.hidden) return;
+    const a = track.children[0], b = track.children[1], pitch = b ? b.offsetLeft - a.offsetLeft : track.clientWidth;
+    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) track.scrollTo({ left: 0, behavior: 'smooth' });
+    else track.scrollBy({ left: pitch, behavior: 'smooth' });
+  }, 3500);
+  return box;
 }
 
 export function videosSection(videos) {

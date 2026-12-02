@@ -1,7 +1,7 @@
 /*
 FILE: public/js/shop/shop.js
 PURPOSE: The customer online shop (public/index.html): home, search, categories, product page with gallery,
-         footer. Reads ONLY through shop_info / shop_products / shop_product / shop_testimonials; cart and ordering: checkout.js.
+         footer. Reads ONLY through shop_info / shop_products / shop_product / shop_testimonials / shop_slides; cart and ordering: checkout.js.
          All text is put on the page as text (never as HTML).
 */
 import { getConfig } from '../core/config.js';
@@ -9,12 +9,13 @@ import { request } from '../core/supabase-client.js';
 import { getAccessToken, getSession } from '../core/auth.js';
 import { el } from '../core/ui.js';
 import { photoUrl } from '../modules/online-logic.js';
+import { videoUrl } from '../modules/landing-logic.js';
 import * as S from './shop-logic.js';
 import * as C from './cart-logic.js';
 import { getCart, saveCart, showCart, showCheckout, showDone } from './checkout.js';
 import { showTrack } from './track.js';
 import { startPixel, track, cartData } from './pixel.js';
-import { loadTestimonials, reviewsSection, videosSection } from './testimonials.js';
+import { loadTestimonials, momentsSection, videosSection } from './testimonials.js';
 
 const PAGE = 24;
 const root = document.getElementById('shop');
@@ -132,6 +133,74 @@ function heroSlider(items, label = 'বাছাই করা পণ্য', cls
   return box;
 }
 
+/** Photo / video slider (menu "Shop Slider"): only the picture or the video, no text. Videos play muted; the sound button
+    (and, with a mouse, the volume bar) is for the customer. Swipe, dots and moving by itself work like the product slider. */
+function mediaSlider(slides) {
+  const base = getConfig().url, n = slides.length;
+  let now = 0, shownAt = Date.now(), visible = false, muted = true, volume = 1;
+  let stopped = n < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const videos = slides.map(() => null);
+  const nodes = slides.map((s, i) => {
+    let media;
+    if (s.video_path) {
+      media = el('video', { class: 's-media-el', src: videoUrl(base, s.video_path), muted: true, playsinline: true, preload: i === 0 ? 'auto' : 'metadata', 'aria-hidden': 'true', tabindex: '-1' });
+      media.muted = true; videos[i] = media;
+    } else media = el('img', { class: 's-media-el', src: url(s.photo), alt: '', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async' });
+    return s.product_id ? el('a', { class: 's-slide', href: '#/p/' + s.product_id, 'aria-label': 'পণ্য দেখুন' }, media) : el('div', { class: 's-slide' }, media);
+  });
+  const track = el('div', { class: 's-hero-track' }, nodes);
+  const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  const dots = n < 2 ? [] : slides.map((s, i) => el('button', { type: 'button', 'aria-label': 'স্লাইড ' + (i + 1),
+    'aria-current': i === 0 ? 'true' : false, onclick: () => { stopped = true; go(i); } }));
+
+  const btn = el('button', { type: 'button' });
+  const vol = el('input', { class: 's-vol', type: 'range', min: '0', max: '1', step: '0.05', value: '1', 'aria-label': 'ভলিউম' });
+  const sound = el('div', { class: 's-sound', hidden: !videos[0] }, vol, btn);
+  const applySound = () => {
+    videos.forEach(v => { if (v) { v.muted = muted; v.volume = volume; } });
+    btn.textContent = muted ? '🔇' : '🔊';
+    btn.setAttribute('aria-label', muted ? 'সাউন্ড চালু করুন' : 'সাউন্ড বন্ধ করুন');
+    vol.value = muted ? 0 : volume;
+  };
+  btn.addEventListener('click', () => { muted = !muted; if (!muted && !volume) volume = 1; applySound(); });
+  vol.addEventListener('input', () => { volume = Number(vol.value); muted = volume === 0; applySound(); });
+
+  // only the slide on screen plays; off screen or another tab -> paused
+  const sync = () => videos.forEach((v, k) => { if (!v) return; if (visible && k === now && !document.hidden) v.play().catch(() => {}); else v.pause(); });
+  const show = i => {
+    now = i; shownAt = Date.now();
+    dots.forEach((d, k) => k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
+    sound.hidden = !videos[i];
+    if (videos[i]) videos[i].currentTime = 0;
+    sync();
+  };
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / (track.clientWidth || 1));
+    if (i !== now && i >= 0 && i < n) show(i);
+  }, { passive: true });
+  videos.forEach((v, k) => {
+    if (!v) return;
+    const next = () => { if (k !== now) return; if (stopped) { v.currentTime = 0; v.play().catch(() => {}); } else go((now + 1) % n); };
+    v.addEventListener('ended', next);
+    v.addEventListener('error', () => { if (!stopped && n > 1) next(); });      // a video that cannot load is skipped
+  });
+
+  const box = el('section', { class: 's-hero s-media', 'aria-label': 'স্লাইডার' }, el('div', { class: 's-media-stage' }, track, sound), el('div', { class: 's-dots' }, dots));
+  ['pointerdown', 'touchstart', 'focusin', 'wheel'].forEach(name => track.addEventListener(name, () => { stopped = true; }, { passive: true }));
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(e => { visible = e[0].isIntersecting; sync(); }, { threshold: 0.4 }) : null;
+  if (io) io.observe(box); else setTimeout(() => { visible = true; sync(); }, 0);
+  document.addEventListener('visibilitychange', sync);
+  const timer = setInterval(() => {
+    if (!box.isConnected) {                                                      // the customer left the home page
+      clearInterval(timer); document.removeEventListener('visibilitychange', sync); if (io) io.disconnect(); videos.forEach(v => v && v.pause()); return;
+    }
+    if (stopped || document.hidden || !visible || videos[now]) return;           // a video slide moves on when the video ends
+    if (Date.now() - shownAt >= 4500) go((now + 1) % n);
+  }, 500);
+  applySound();
+  return box;
+}
+
 /** Swipe rows on the home page. Empty or unavailable -> nothing is shown. */
 /** Banner: own photo or the chosen product's photo; with a product it opens that product. */
 async function fillBanner(box, my) {
@@ -144,9 +213,12 @@ async function fillBanner(box, my) {
 }
 
 async function fillSections(boxes, my) {
-  const r = await call('shop_sections');
-  if (my !== seq || !r.ok || !r.data) return;
-  if (r.data.slider?.length) boxes.slider.replaceChildren(heroSlider(r.data.slider));
+  const [r, sl] = await Promise.all([call('shop_sections'), call('shop_slides')]);   // shop_slides missing -> product slider as before
+  if (my !== seq) return;
+  const slides = sl.ok && Array.isArray(sl.data) ? sl.data : [];
+  if (slides.length) boxes.slider.replaceChildren(mediaSlider(slides));
+  if (!r.ok || !r.data) return;
+  if (!slides.length && r.data.slider?.length) boxes.slider.replaceChildren(heroSlider(r.data.slider));
   for (const [key, title] of SECTIONS) {
     if (r.data[key]?.length) boxes[key].replaceChildren(el('section', {}, el('h2', { class: 's-title' }, title), el('div', { class: 's-rail' }, r.data[key].map(productCard))));
   }
@@ -196,7 +268,7 @@ async function showHome(route, my) {
     if (on('banner')) fillBanner(boxes.banner, my);
     fillSections(boxes, my);
   });
-  if (home) loadTestimonials(call).then(d => { if (my === seq) trust.replaceChildren(...[videosSection(d.videos), reviewsSection(d.reviews)].filter(Boolean)); });
+  if (home) loadTestimonials(call).then(d => { if (my === seq) trust.replaceChildren(...[momentsSection(d.reviews), videosSection(d.videos)].filter(Boolean)); });
   await load();
 }
 
