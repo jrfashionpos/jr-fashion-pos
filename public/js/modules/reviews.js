@@ -80,7 +80,7 @@ function reviewEditor(host, saved, reload) {
   host.replaceChildren(card(saved ? 'Edit review' : 'New review',
     el('p', { class: 'muted' }, 'Use only real reviews. Add a Facebook link only if the customer agrees to show it.'),
     field('Customer name', name), field('Facebook profile link (optional)', fb, 'The name becomes a link to this profile.'),
-    field('Review', text), field('Stars (optional)', starSel), field('Screenshot of the customer message (optional)', shotFile, 'Hide phone numbers before uploading.'), shotView, shotStatus,
+    field('Review', text), field('Stars (optional)', starSel), field('Customer photo or message screenshot (optional)', shotFile, 'This is the card picture on the shop home page. Hide phone numbers before uploading.'), shotView, shotStatus,
     field('Order', order, 'Smaller number shows first (0, 1, 2...).'), visibleBox(f, 'rvVisible'), err,
     el('div', { class: 'btn-row' }, save, el('button', { class: 'btn', type: 'button', onclick: () => host.replaceChildren() }, 'Cancel'))));
   drawShot(); host.scrollIntoView({ block: 'nearest' });
