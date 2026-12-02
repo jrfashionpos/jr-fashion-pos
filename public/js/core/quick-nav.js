@@ -7,7 +7,7 @@ import { el } from './ui.js';
 import { MENU } from './router.js';
 
 // Every menu page, in menu order. Short labels so they fit; the bar scrolls sideways on small screens.
-const ICON = { dashboard: '🏠', pos: '🧾', sales: '📈', products: '👕', 'online-orders': '🛍️', 'online-products': '🌐', 'shop-settings': '🏪', reviews: '⭐', categories: '🏷️', stock: '📦', purchases: '🛒',
+const ICON = { dashboard: '🏠', pos: '🧾', sales: '📈', products: '👕', 'online-orders': '🛍️', 'online-products': '🌐', 'shop-settings': '🏪', reviews: '⭐', slides: '🖼️', categories: '🏷️', stock: '📦', purchases: '🛒',
   customers: '👥', suppliers: '🚚', dues: '💳', returns: '↩️', expenses: '💸', reports: '📊', backup: '💾', settings: '⚙️' };
 const SHORT = { dashboard: 'Home', pos: 'POS', stock: 'Stock', dues: 'Dues', 'online-orders': 'Orders', 'online-products': 'Online', 'shop-settings': 'Shop', backup: 'Backup' };
 

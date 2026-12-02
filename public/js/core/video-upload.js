@@ -30,12 +30,12 @@ export async function uploadVideo(path, file, onProgress) {
   });
 }
 
-/** delete a video file, but only when no landing page and no shop video uses it any more (copies share the file) */
+/** delete a video file, but only when no landing page, no shop video and no slide uses it any more (copies share the file) */
 export async function removeVideoFile(path) {
   try {
     if (!isVideoPath(path)) return;
     const token = await getAccessToken();
-    for (const table of ['landing_pages', 'shop_videos']) {
+    for (const table of ['landing_pages', 'shop_videos', 'shop_slides']) {
       const used = await request(`/rest/v1/${table}?select=id&video_path=eq.${path}&limit=1`, { token });
       if (!used.ok || used.data.length) return;          // still used (or cannot check): keep the file
     }
