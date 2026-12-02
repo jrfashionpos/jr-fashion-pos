@@ -205,7 +205,7 @@ async function init() {
 
   // HOME PAGE SECTIONS: switch on/off, move by dragging or with the arrows
   const NAMES = { slider: 'Top slider', banner: 'Banner', offers: 'Offer slider', categories: 'Categories',
-    perks: 'Cash on delivery and charges', new: 'New arrival', best: 'Best seller', popular: 'Popular products' };
+    perks: 'Cash on delivery and charges', new: 'New arrival', best: 'Best seller', popular: 'Popular products', videos: 'Videos' };
   form.home_sections = homeLayout(form.home_sections);
   const sectionList = el('div', {}), rows = new Map(), spoken = el('p', { class: 'help', role: 'status' });
   const arrange = () => {
