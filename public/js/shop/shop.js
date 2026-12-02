@@ -140,13 +140,18 @@ function mediaSlider(slides) {
   let now = 0, shownAt = Date.now(), visible = false, muted = true, volume = 1;
   let stopped = n < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const videos = slides.map(() => null);
+  // each slide takes the shape of its own picture / video (between 3:4 tall and 16:9 wide), so the whole picture shows
+  const shape = (node, w, h) => { if (w && h) node.style.aspectRatio = String(Math.min(1.78, Math.max(0.75, w / h))); };
   const nodes = slides.map((s, i) => {
     let media;
     if (s.video_path) {
       media = el('video', { class: 's-media-el', src: videoUrl(base, s.video_path), muted: true, playsinline: true, preload: i === 0 ? 'auto' : 'metadata', 'aria-hidden': 'true', tabindex: '-1' });
       media.muted = true; videos[i] = media;
-    } else media = el('img', { class: 's-media-el', src: url(s.photo), alt: '', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async' });
-    return s.product_id ? el('a', { class: 's-slide', href: '#/p/' + s.product_id, 'aria-label': 'পণ্য দেখুন' }, media) : el('div', { class: 's-slide' }, media);
+    } else media = el('img', { class: 's-media-el', src: url(s.photo), alt: '', decoding: 'async' });
+    const node = s.product_id ? el('a', { class: 's-slide', href: '#/p/' + s.product_id, 'aria-label': 'পণ্য দেখুন' }, media) : el('div', { class: 's-slide' }, media);
+    if (s.video_path) media.addEventListener('loadedmetadata', () => shape(node, media.videoWidth, media.videoHeight));
+    else { media.addEventListener('load', () => shape(node, media.naturalWidth, media.naturalHeight)); if (media.complete) shape(node, media.naturalWidth, media.naturalHeight); }
+    return node;
   });
   const track = el('div', { class: 's-hero-track' }, nodes);
   const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
@@ -165,6 +170,11 @@ function mediaSlider(slides) {
   btn.addEventListener('click', () => { muted = !muted; if (!muted && !volume) volume = 1; applySound(); });
   vol.addEventListener('input', () => { volume = Number(vol.value); muted = volume === 0; applySound(); });
 
+  // the slider is as tall as the slide on screen (it follows the picture's shape; a resize or a loaded picture updates it)
+  const fit = () => { const h = nodes[now].offsetHeight; if (h) track.style.height = h + 'px'; };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(fit) : null;
+  if (ro) nodes.forEach(node => ro.observe(node));
+
   // only the slide on screen plays; off screen or another tab -> paused
   const sync = () => videos.forEach((v, k) => { if (!v) return; if (visible && k === now && !document.hidden) v.play().catch(() => {}); else v.pause(); });
   const show = i => {
@@ -172,7 +182,7 @@ function mediaSlider(slides) {
     dots.forEach((d, k) => k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
     sound.hidden = !videos[i];
     if (videos[i]) videos[i].currentTime = 0;
-    sync();
+    fit(); sync();
   };
   track.addEventListener('scroll', () => {
     const i = Math.round(track.scrollLeft / (track.clientWidth || 1));
@@ -192,7 +202,7 @@ function mediaSlider(slides) {
   document.addEventListener('visibilitychange', sync);
   const timer = setInterval(() => {
     if (!box.isConnected) {                                                      // the customer left the home page
-      clearInterval(timer); document.removeEventListener('visibilitychange', sync); if (io) io.disconnect(); videos.forEach(v => v && v.pause()); return;
+      clearInterval(timer); document.removeEventListener('visibilitychange', sync); if (io) io.disconnect(); if (ro) ro.disconnect(); videos.forEach(v => v && v.pause()); return;
     }
     if (stopped || document.hidden || !visible || videos[now]) return;           // a video slide moves on when the video ends
     if (Date.now() - shownAt >= 4500) go((now + 1) % n);
