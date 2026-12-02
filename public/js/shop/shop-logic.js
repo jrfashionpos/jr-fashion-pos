@@ -76,7 +76,7 @@ export function discountPercent(oldPrice, price) {
 }
 
 /** shop home sections in their default order ("all products" is always last and always shown) */
-export const HOME_SECTIONS = ['slider', 'banner', 'offers', 'categories', 'perks', 'new', 'best', 'popular'];
+export const HOME_SECTIONS = ['slider', 'banner', 'offers', 'categories', 'perks', 'new', 'best', 'popular', 'videos'];
 /** saved [{key,on}] -> every section exactly once: saved order first, missing ones added switched on */
 export function homeLayout(saved) {
   const out = [];

@@ -1,6 +1,6 @@
 /*
 FILE: public/js/shop/testimonials.js
-PURPOSE: Customer reviews and videos on the customer pages (shop home: reviews as a card slider; landing pages: list). One place to read them:
+PURPOSE: Customer reviews and videos on the customer pages (shop home: reviews as a card slider, videos as their own home section; landing pages: reviews list). One place to read them:
          shop_testimonials() (028_shop_reviews.sql), managed in the admin menu "Customer Reviews".
          All text is put on the page as text (never as HTML). A Facebook link is shown only if it is a real facebook.com link.
 */
@@ -9,6 +9,7 @@ import { el } from '../core/ui.js';
 import { photoUrl } from '../modules/online-logic.js';
 import * as L from '../modules/landing-logic.js';
 import { isFacebookUrl } from '../modules/reviews-logic.js';
+import { trackCustomerVideo } from './media-focus.js';
 
 const photo = path => photoUrl(getConfig().url, path);
 
@@ -72,7 +73,7 @@ export function videosSection(videos) {
   const items = videos.map(v => {
     let player = null;
     if (v.video_path && L.isVideoPath(v.video_path)) {
-      player = el('video', { class: 'lp-video-file', controls: true, playsinline: true, preload: 'metadata', src: L.videoUrl(getConfig().url, v.video_path) });
+      player = trackCustomerVideo(el('video', { class: 'lp-video-file', controls: true, playsinline: true, preload: 'metadata', src: L.videoUrl(getConfig().url, v.video_path) }));
     } else {
       const e = L.parseVideo(v.video_url);
       if (e) player = el('div', { class: 'lp-video-frame' }, el('iframe', { src: e.embed, title: v.title || 'ভিডিও', loading: 'lazy', allowfullscreen: 'true',
@@ -80,5 +81,5 @@ export function videosSection(videos) {
     }
     return player ? el('div', { class: 'lp-video-item' }, v.title ? el('h3', {}, v.title) : null, player) : null;
   }).filter(Boolean);
-  return items.length ? el('section', { class: 'lp-video' }, el('h2', {}, 'ভিডিও দেখুন'), items) : null;
+  return items.length ? el('section', { class: 'lp-video s-videos', 'aria-label': 'ভিডিও' }, el('h2', {}, 'ভিডিও দেখুন'), items) : null;
 }

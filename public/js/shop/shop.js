@@ -16,6 +16,7 @@ import { getCart, saveCart, showCart, showCheckout, showDone } from './checkout.
 import { showTrack } from './track.js';
 import { startPixel, track, cartData } from './pixel.js';
 import { loadTestimonials, momentsSection, videosSection } from './testimonials.js';
+import { isCustomerVideoPlaying, onMediaFocusChange } from './media-focus.js';
 
 const PAGE = 24;
 const root = document.getElementById('shop');
@@ -176,7 +177,7 @@ function mediaSlider(slides) {
   if (ro) nodes.forEach(node => ro.observe(node));
 
   // only the slide on screen plays; off screen or another tab -> paused
-  const sync = () => videos.forEach((v, k) => { if (!v) return; if (visible && k === now && !document.hidden) v.play().catch(() => {}); else v.pause(); });
+  const sync = () => videos.forEach((v, k) => { if (!v) return; if (visible && k === now && !document.hidden && !isCustomerVideoPlaying()) v.play().catch(() => {}); else v.pause(); });   // a video the customer started (Videos section) wins
   const show = i => {
     now = i; shownAt = Date.now();
     dots.forEach((d, k) => k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
@@ -200,9 +201,10 @@ function mediaSlider(slides) {
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(e => { visible = e[0].isIntersecting; sync(); }, { threshold: 0.4 }) : null;
   if (io) io.observe(box); else setTimeout(() => { visible = true; sync(); }, 0);
   document.addEventListener('visibilitychange', sync);
+  const offFocus = onMediaFocusChange(sync);
   const timer = setInterval(() => {
     if (!box.isConnected) {                                                      // the customer left the home page
-      clearInterval(timer); document.removeEventListener('visibilitychange', sync); if (io) io.disconnect(); if (ro) ro.disconnect(); videos.forEach(v => v && v.pause()); return;
+      clearInterval(timer); offFocus(); document.removeEventListener('visibilitychange', sync); if (io) io.disconnect(); if (ro) ro.disconnect(); videos.forEach(v => v && v.pause()); return;
     }
     if (stopped || document.hidden || !visible || videos[now]) return;           // a video slide moves on when the video ends
     if (Date.now() - shownAt >= 4500) go((now + 1) % n);
@@ -240,7 +242,7 @@ async function showHome(route, my) {
   const cats = info.categories || [];
   const saved = home ? await call('shop_layout') : null;   // not available -> default order
   if (my !== seq) return;
-  const trust = home ? el('div', { class: 's-trust' }) : null;      // customer reviews + videos (Customer Reviews menu), end of the home page
+  const trust = home ? el('div', { class: 's-trust' }) : null;      // customer reviews (Customer Reviews menu), end of the home page; videos are their own home section
   const boxes = Object.fromEntries(S.HOME_SECTIONS.map(key => [key, el('div', {})]));
   const chip = (label, href, on) => el('a', { class: 's-chip', href, 'aria-current': on ? 'true' : false }, label);
   const chips = cats.length ? el('nav', { class: 's-chips', 'aria-label': 'ক্যাটাগরি' }, chip('সব', '#/', !route.category && !route.search),
@@ -278,7 +280,7 @@ async function showHome(route, my) {
     if (on('banner')) fillBanner(boxes.banner, my);
     fillSections(boxes, my);
   });
-  if (home) loadTestimonials(call).then(d => { if (my === seq) trust.replaceChildren(...[momentsSection(d.reviews), videosSection(d.videos)].filter(Boolean)); });
+  if (home) loadTestimonials(call).then(d => { if (my === seq) { trust.replaceChildren(...[momentsSection(d.reviews)].filter(Boolean)); const v = videosSection(d.videos); if (v && on('videos')) boxes.videos.replaceChildren(v); } });
   await load();
 }
 
