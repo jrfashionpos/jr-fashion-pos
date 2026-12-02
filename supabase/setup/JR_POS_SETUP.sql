@@ -2562,7 +2562,7 @@ create or replace function public.restore_all(p jsonb, p_dry_run boolean default
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   tbls text[] := array[
-    'categories','products','online_products','landing_pages','online_shop','online_orders','online_order_items','landing_orders','shop_reviews','shop_videos','product_barcode_history','stock_movements',
+    'categories','products','online_products','landing_pages','online_shop','online_orders','online_order_items','landing_orders','shop_reviews','shop_videos','shop_slides','product_barcode_history','stock_movements',
     'customers','customer_ledger','suppliers','supplier_ledger',
     'sales','sale_items','sale_payments','purchases','purchase_items','purchase_payments',
     'returns','return_items','expense_categories','expenses','due_payments',
@@ -3773,3 +3773,39 @@ returns jsonb language sql stable security definer set search_path = public as $
 $fn$;
 revoke all on function public.shop_landing(text) from public;
 grant execute on function public.shop_landing(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 29. SHOP SLIDER (same as updates/029_shop_slides.sql): shop_slides, shop_slides(). restore_all() above already lists the new table.
+-- ---------------------------------------------------------------------
+-- One slide = ONE photo (bucket "product-photos") or ONE video (bucket "landing-videos"), optionally opening a product.
+create table if not exists public.shop_slides (
+  id          uuid primary key default gen_random_uuid(),
+  photo       text check (photo is null or photo ~ '^[A-Za-z0-9-]{1,60}/[A-Za-z0-9.-]{1,80}\.jpg$'),
+  video_path  text check (video_path is null or video_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm|mov)$'),
+  product_id  uuid references public.products (id) on delete set null,
+  is_visible  boolean not null default true,
+  sort_order  integer not null default 0 check (sort_order between -999 and 999),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint shop_slide_one_media check ((photo is null) <> (video_path is null))
+);
+drop trigger if exists trg_shop_slides_updated on public.shop_slides;
+create trigger trg_shop_slides_updated before update on public.shop_slides
+  for each row execute function public.set_updated_at();
+
+alter table public.shop_slides enable row level security;
+drop policy if exists owner_all on public.shop_slides;
+create policy owner_all on public.shop_slides for all to authenticated
+  using (public.is_owner()) with check (public.is_owner());
+revoke all on public.shop_slides from anon;
+grant select, insert, update, delete on public.shop_slides to authenticated;
+
+-- What customers see: the visible slides only (first 8), only these fields.
+create or replace function public.shop_slides()
+returns jsonb language sql stable security definer set search_path = public as $fn$
+  select coalesce(jsonb_agg(jsonb_build_object('photo', s.photo, 'video_path', s.video_path, 'product_id', s.product_id)
+           order by s.sort_order, s.created_at, s.id), '[]'::jsonb)
+  from (select * from public.shop_slides where is_visible order by sort_order, created_at, id limit 8) s;
+$fn$;
+revoke all on function public.shop_slides() from public;
+grant execute on function public.shop_slides() to anon, authenticated;
