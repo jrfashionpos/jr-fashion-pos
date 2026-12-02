@@ -198,3 +198,13 @@ html { scroll-padding-top: 140px; }
 .s-badge-offer { background: var(--marigold); color: var(--ink); }
 .s-badge-offer { background: #8c2019; color: #fff; }
 .s-banner-link { display: block; }
+
+/* ---- Photo / video slider (menu "Shop Slider"): the whole slide is the picture, no text ---- */
+.s-media-stage { position: relative; }
+.s-media .s-slide { position: relative; display: block; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.s-media-el { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }   /* fills the slide, no side bars */
+.s-sound { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; padding: 4px; border-radius: 24px; background: rgba(0, 0, 0, .55); }
+.s-sound[hidden] { display: none; }
+.s-sound button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.s-vol { width: 0; opacity: 0; margin: 0; transition: width .2s, opacity .2s; accent-color: #fff; }
+@media (hover: hover) { .s-sound:hover .s-vol, .s-sound:focus-within .s-vol { width: 90px; opacity: 1; margin: 0 6px 0 8px; } }
