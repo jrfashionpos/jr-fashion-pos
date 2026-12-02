@@ -1,4 +1,11 @@
 # CHANGELOG
+## Customer reviews as a card slider (2026-12-02)
+- No new SQL. On the shop home page the reviews (Customer Reviews menu) now show as a row of cards: the customer's photo or message screenshot with the name on it, stars and a short text; a review with only text becomes a text card. Swipe sideways; it moves by itself until touched. Landing pages keep the list. Files: `js/shop/testimonials.js` (`momentsSection`), `css/reviews.css`.
+## Shop Slider: photo and video slides (2026-12-02)
+- Existing project: run `supabase/updates/029_shop_slides.sql` (after 028) BEFORE uploading the code. New project: `JR_POS_SETUP.sql` already contains it.
+- **Menu "Shop Slider" (new):** add photo or video slides for the top of the shop home page. A slide has no text: the photo or video fills the whole slide (16:9, no side bars). Optional: a slide opens one product. Order, hide / show, delete. Videos: mp4 / webm / mov up to 25 MB (same upload as Landing Pages).
+- **Shop home:** videos play by themselves, muted, only while on screen; a sound button (and a volume bar with a mouse) lets the customer hear them. A video slide moves on when the video ends; a photo after 4.5 seconds. Swipe and dots as before. With no visible slide the shop shows the products ticked "Show in the top slider", as before.
+- Backup & Restore now includes the slides (`shop_slides`; the photo / video files themselves are not part of a backup, like review screenshots). `restore_all()` is updated in 029. Menu now has 21 items; router test updated.
 ## Landing pages step 2 + Customer Reviews (2026-12-01)
 - Existing project: run in this order BEFORE uploading the code: `supabase/updates/026_landing_extras.sql`, `027_landing_video_upload.sql`, `028_shop_reviews.sql` (after 025). New project: `JR_POS_SETUP.sql` already contains all of them.
 - **Menu "Customer Reviews" (new):** write reviews once (name, optional Facebook profile link, review, stars, message screenshot) and shop videos (uploaded or YouTube / Facebook link). They show at the end of the online shop home page and on landing pages that have "Show customer reviews" ticked. Hide / show / delete each item.
