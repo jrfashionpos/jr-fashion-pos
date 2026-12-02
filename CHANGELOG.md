@@ -1,4 +1,7 @@
 # CHANGELOG
+## Shop Videos section + one video at a time (2026-12-02)
+- No new SQL (same `shop_videos` table). **Menu "Shop Videos" (new, 22 items):** videos are now added there, no longer inside Customer Reviews. On the shop home page they show in their own **"Videos"** section, which you can move or switch off in Shop Settings > Home page sections (new videos appear at the end of the list until moved). Customer Reviews now holds only reviews.
+- **Fix: two videos playing together.** When the customer starts a video in the Videos section, the top slider video pauses and stays paused until that video is paused or ends; a second customer video pauses the first. Files: `js/shop/media-focus.js` (new), `js/shop/shop.js`, `js/shop/testimonials.js`, `js/modules/videos.js` + `pages/videos.html` (new), `js/modules/reviews.js`, `js/core/router.js`.
 ## Customer reviews as a card slider (2026-12-02)
 - No new SQL. On the shop home page the reviews (Customer Reviews menu) now show as a row of cards: the customer's photo or message screenshot with the name on it, stars and a short text; a review with only text becomes a text card. Swipe sideways; it moves by itself until touched. Landing pages keep the list. Files: `js/shop/testimonials.js` (`momentsSection`), `css/reviews.css`.
 ## Shop Slider: photo and video slides (2026-12-02)
