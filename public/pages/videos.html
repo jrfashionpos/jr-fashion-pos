@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop Videos - JR FASHION POS</title>
+<!--
+FILE: public/pages/reviews.html
+PURPOSE: Write shop videos ONCE (uploaded file or YouTube / Facebook link). They show in their own "Videos" section on the online shop
+         home page, separate from customer reviews.
+LOGIC: ../js/modules/videos.js (calls boot('videos') for sign-in + menu)
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  .rv-row { display: flex; gap: var(--s3); align-items: flex-start; margin-bottom: var(--s2); }
+  .rv-thumb { width: 64px; height: 64px; flex: 0 0 64px; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
+  .rv-main { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  .rv-pic { max-width: 220px; width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border); display: block; margin-bottom: var(--s2); }
+  textarea.input { min-height: 96px; }
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="icon" href="/assets/icon-192.png">
+<script src="/js/pwa.js"></script>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="page">
+    <div class="page-header"><h1>Shop Videos</h1></div>
+    <p class="muted">Loading…</p>
+  </div></main>
+</div>
+<script type="module" src="../js/modules/videos.js"></script>
+</body>
+</html>
