@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop Slider - JR FASHION POS</title>
+<!--
+FILE: public/pages/slides.html
+PURPOSE: The top slider of the online shop home page: add photo and video slides (no text), put them in order, hide or delete them.
+LOGIC: ../js/modules/slides.js (calls boot('slides') for sign-in + menu)
+-->
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  .sl-row { display: flex; gap: var(--s3); align-items: center; margin-bottom: var(--s2); }
+  .sl-thumb { width: 128px; aspect-ratio: 16 / 9; flex: 0 0 128px; object-fit: cover; border-radius: var(--radius-sm); background: #000; }
+  .sl-main { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  .sl-preview { width: 100%; max-width: 360px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); background: #000; display: block; margin-bottom: var(--s2); }
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="icon" href="/assets/icon-192.png">
+<script src="/js/pwa.js"></script>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="page">
+    <div class="page-header"><h1>Shop Slider</h1></div>
+    <p class="muted">Loading…</p>
+  </div></main>
+</div>
+<script type="module" src="../js/modules/slides.js"></script>
+</body>
+</html>
