@@ -97,7 +97,7 @@ function editor(host, saved, products, reload) {
     } finally { save.disabled = false; }
   });
   host.replaceChildren(card(saved ? 'Edit slide' : 'New slide',
-    el('p', { class: 'muted' }, 'A slide is one photo OR one video. Use a wide picture or video (16:9, for example 1920×1080). The whole slide is the picture, no text is added. A video must be mp4, webm or mov, up to 25 MB, about 10 to 20 seconds is best.'),
+    el('p', { class: 'muted' }, 'A slide is one photo OR one video, and the whole picture is shown with no text added. Any shape works; the slider follows the picture (from 3:4 tall to 16:9 wide, anything beyond is trimmed a little). Use the same shape for all slides so the slider does not change height. A video must be mp4, webm or mov, up to 25 MB, about 10 to 20 seconds is best.'),
     view, field('Photo', photoFile), field('Or a video', videoFile), status,
     field('Opens this product when tapped (optional)', product),
     field('Order', order, 'Smaller number shows first (0, 1, 2...).'),
