@@ -33,7 +33,6 @@ async function call(name, args = {}) {
 
 const note = (text, retry) => el('div', { class: 's-note' }, el('p', {}, text),
   retry ? el('button', { class: 's-btn', type: 'button', onclick: retry }, 'আবার চেষ্টা করুন') : null);
-const adminLink = () => el('a', { class: 's-admin', href: 'admin/' }, 'Admin');
 
 let info, view, searchBox, seq = 0, searchTimer;
 
@@ -77,8 +76,7 @@ function footer() {
       fb ? contact('fb', 'Facebook', 'আমাদের পেজ দেখুন', fb, true) : null),
     info.visible ? el('details', {}, el('summary', {}, 'ফেরত নীতি'), el('p', { class: 's-pre' }, info.return_policy || S.DEFAULT_RETURN_POLICY)) : null,
     window.Capacitor || matchMedia('(display-mode: standalone)').matches ? null
-      : el('button', { class: 's-btn s-primary', type: 'button', onclick: () => window.jrInstall && window.jrInstall() }, '📲 অ্যাপ ইনস্টল করুন'),
-    adminLink()));
+      : el('button', { class: 's-btn s-primary s-install', type: 'button', onclick: () => window.jrInstall && window.jrInstall() }, '📲 অ্যাপ ইনস্টল করুন')));
 }
 
 const picture = (path, alt, cls) => path ? el('img', { class: cls, src: url(path), alt, loading: 'lazy' }) : el('span', { class: cls });
@@ -370,7 +368,7 @@ async function reloadInfo() {
 export async function startShop() {
   root.replaceChildren(note('লোড হচ্ছে...'));
   const r = await call('shop_info');
-  if (!r.ok || !r.data) { root.replaceChildren(note('দোকান খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।', startShop), adminLink()); return; }
+  if (!r.ok || !r.data) { root.replaceChildren(note('দোকান খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।', startShop)); return; }
   info = r.data; document.title = info.name || 'Shop';
   view = el('main', { class: 's-wrap s-main' });
   root.replaceChildren(...[info.visible && !info.open ? el('p', { class: 's-preview' }, 'Preview: the shop is CLOSED. Only you (signed in) can see the products.') : null,
