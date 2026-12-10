@@ -8,6 +8,7 @@ import { boot } from '../core/app.js';
 import { request } from '../core/supabase-client.js';
 import { getAccessToken } from '../core/auth.js';
 import { el, toast, confirmDialog } from '../core/ui.js';
+import * as PIN from '../core/pin-lock.js';
 import * as L from './settings-logic.js';
 import * as NP from '../core/native-printer.js';
 import { tsplLabel } from '../core/label.js';
@@ -269,6 +270,29 @@ function sellingCard() {
     el('div', { class: 'btn-row' }, btn));
 }
 
+function pinCard() {
+  const box = (label) => el('input', { class: 'input', type: 'password', inputmode: 'numeric', maxlength: 6, autocomplete: 'off', placeholder: label, 'aria-label': label, style: 'margin-bottom:var(--s2)' });
+  const card = el('section', { class: 'card', style: 'margin-bottom:var(--s4)' });
+  const draw = () => {
+    const on = PIN.hasPin(), old = box('বর্তমান PIN'), one = box('নতুন PIN (৪-৬ সংখ্যা)'), two = box('নতুন PIN আবার লিখুন');
+    const allowed = async () => { const r = await PIN.checkPin(old.value); if (!r.ok) toast(r.error); return r.ok; };
+    const saveBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: async () => {
+      if (!PIN.validPin(one.value) || one.value !== two.value) { toast('৪-৬ সংখ্যার PIN দুই ঘরে একই লিখুন।'); return; }
+      if (on && !await allowed()) return;
+      await PIN.setPin(one.value); toast('PIN সেভ হয়েছে।'); draw();
+    } }, on ? 'PIN বদলান' : 'PIN চালু করুন');
+    const offBtn = on ? el('button', { class: 'btn', type: 'button', onclick: async () => {
+      if (!await allowed()) return;
+      PIN.removePin(); toast('PIN বন্ধ হয়েছে।'); draw();
+    } }, 'PIN বন্ধ করুন') : null;
+    card.replaceChildren(...[el('h3', {}, 'PIN Lock'),
+      el('p', { class: 'muted' }, (on ? 'এই ফোনে PIN চালু আছে।' : 'এই ফোনে PIN চালু নেই।') + ' অ্যাপ নতুন করে খুললে বা ২ মিনিট বাইরে থাকলে PIN চাইবে।'),
+      on ? old : null, one, two, el('div', { class: 'btn-row' }, saveBtn, offBtn)].filter(Boolean));
+  };
+  draw();
+  return card;
+}
+
 async function init() {
   const ctx = await boot('settings');
   if (!ctx) return;
@@ -281,6 +305,6 @@ async function init() {
   if (!r.ok || !r.data || !r.data[0]) { page.append(el('div', { class: 'empty' }, el('strong', {}, 'Could not load settings'), r.error || 'Run JR_POS_SETUP.sql again, then reload.')); return; }
   settings = r.data[0];
   // Some cards return null (web vs Android app); filter them, or the page shows the text "null".
-  page.append(...[shopCard(), sellingCard(), labelCard(), printerCard(), receiptPrinterCard(), installCard(), invoiceCard(), purchaseNumberCard(), productCodeCard(), reminderCard(), costMapCard()].filter(Boolean));
+  page.append(...[pinCard(), shopCard(), sellingCard(), labelCard(), printerCard(), receiptPrinterCard(), installCard(), invoiceCard(), purchaseNumberCard(), productCodeCard(), reminderCard(), costMapCard()].filter(Boolean));
 }
 init();
