@@ -13,6 +13,7 @@ import { buildNav, createDrawer, MENU } from './router.js';
 import { watchOnline, getLastSync, markSynced } from './sync-status.js';
 import { formatDateTime, timeAgo } from './format.js';
 import { createQuickNav } from './quick-nav.js';
+import { ensureUnlocked } from './pin-lock.js';
 
 const DEFAULT_NAME = 'JR FASHION POS';
 
@@ -38,6 +39,7 @@ async function loadLastBackup() {
 export async function boot(activeKey) {
   const who = await requireAuth();
   if (!who) return null;
+  await ensureUnlocked();
 
   const shop = who.offline ? null : await loadShop();
   const shopName = (shop && shop.shop_name) || DEFAULT_NAME;
