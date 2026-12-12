@@ -28,7 +28,7 @@ begin
     public.online_order_items, public.online_order_activity, public.courier_settlements, public.online_orders,
     public.reminder_log, public.import_records, public.expenses,
     public.customers, public.suppliers;
-  delete from public.products;   -- slides that pointed to a product just lose the link
+  delete from public.products where true;   -- slides that pointed to a product just lose the link
 
   if p_reset_numbers then
     update public.settings set invoice_next = 1, purchase_next = 1, receipt_next = 1, return_next = 1,
