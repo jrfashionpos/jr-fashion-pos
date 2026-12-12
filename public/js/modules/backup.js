@@ -51,6 +51,41 @@ function start(message) {
       el('p', { class: 'muted' }, 'Choose a backup file. It can be a backup of this app, or the backup file of the old app. You will see a preview first. Nothing is saved until you press the button. If anything fails, nothing is changed.'),
       el('p', { class: 'muted' }, 'Restore only ADDS what is missing. Records that are already here are never changed or deleted, and restoring the same file twice does not duplicate anything.'),
       el('div', { class: 'field' }, el('label', { class: 'label', for: 'restoreFile' }, 'Backup file'), input)),
+    el('div', { class: 'card' },
+      el('h2', {}, 'Clear all data'),
+      el('p', { class: 'muted' }, 'For a fresh start after testing. Deletes products, stock, sales, purchases, customers, suppliers, expenses and online orders. This cannot be undone.'),
+      el('button', { class: 'btn btn-danger', type: 'button', onclick: clearScreen }, 'Clear all data…')),
+  ]);
+}
+
+// ---------------------------------------------------------------- clear all data
+function clearScreen() {
+  const dl = el('button', { class: 'btn btn-primary', type: 'button' }, '1) Download full backup first (recommended)');
+  dl.addEventListener('click', () => downloadBackup(dl));
+  const word = el('input', { class: 'input', type: 'text', id: 'clearWord', autocomplete: 'off', placeholder: 'DELETE ALL' });
+  const reset = el('input', { type: 'checkbox', id: 'clearReset' }); reset.checked = true;
+  const go = el('button', { class: 'btn btn-danger', type: 'button', disabled: true }, '2) Delete all data');
+  word.addEventListener('input', () => { go.disabled = word.value.trim() !== 'DELETE ALL'; });
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Deleting…';
+    const r = await rpc('clear_all_data', { p_confirm: word.value.trim(), p_reset_numbers: reset.checked });
+    if (!r.ok) {
+      go.disabled = false; go.textContent = '2) Delete all data';
+      return toast(r.status === 404 ? 'Run supabase/updates/030_clear_all_data.sql in Supabase first.' : r.networkError ? 'Cannot reach the server.' : r.error || 'Failed. Nothing was deleted.', 'error');
+    }
+    toast('All data deleted.');
+    await loadLastBackup();
+    start(el('div', { class: 'card' }, el('p', {}, '✔ All data deleted.'),
+      el('p', { class: 'muted' }, Object.entries(r.data || {}).filter(([, n]) => n).map(([k, n]) => `${k.replace('_', ' ')} ${num(n)}`).join(' · ') || 'There was nothing to delete.')));
+  });
+  render([
+    el('div', { class: 'alert' }, el('p', {}, '⚠ This deletes ALL products, stock, sales, purchases, returns, dues, customers, suppliers, expenses and online orders. It cannot be undone.')),
+    el('div', { class: 'card' },
+      el('p', { class: 'muted' }, 'Kept: shop settings, online shop design (logo, banner, slides, videos, reviews), categories and your login. Photos already uploaded stay in storage.'),
+      dl,
+      el('div', { class: 'field', style: 'margin-top:var(--s3)' }, el('label', { class: 'label', for: 'clearWord' }, 'Type DELETE ALL to continue'), word),
+      el('label', { for: 'clearReset', style: 'display:flex;gap:var(--s2);align-items:flex-start;margin-bottom:var(--s3)' }, reset, el('span', {}, 'Restart invoice, purchase and product-code numbers from the beginning')),
+      el('div', { class: 'btn-row' }, go, el('button', { class: 'btn', type: 'button', onclick: () => start() }, 'Cancel'))),
   ]);
 }
 
